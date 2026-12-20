@@ -2342,3 +2342,46 @@ html, body {
     min-width: 120px;
   }
 }
+
+/* ============================================================
+   GOLDEN CELESTIAL PORTAL LOADING & LOADOUT BACKGROUND
+   ============================================================ */
+
+.loading-screen {
+  background:
+    radial-gradient(circle at center, rgba(8, 11, 32, 0.25) 0%, rgba(8, 11, 32, 0.62) 100%),
+    url('assets/loading-bg.jpg') center / cover no-repeat;
+}
+
+.loading-core {
+  padding: 28px 36px;
+  border-radius: 24px;
+  background: rgba(8, 11, 32, 0.48);
+  border: 1.5px solid rgba(255, 215, 0, 0.55);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 215, 0, 0.25);
+}
+
+.loading-title {
+  background: linear-gradient(180deg, #ffffff 10%, #ffea00 60%, #ff7a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.55));
+}
+
+.loading-bar-track {
+  border-color: rgba(255, 215, 0, 0.5);
+  background: rgba(8, 11, 32, 0.72);
+}
+
+.loading-bar-fill {
+  background: linear-gradient(90deg, #ffd700, #ffea00, #ff7a00);
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.8);
+}
+
+#soloModal {
+  background:
+    radial-gradient(circle at center, rgba(8, 11, 32, 0.35) 0%, rgba(8, 11, 32, 0.78) 100%),
+    url('assets/loading-bg.jpg') center / cover no-repeat;
+}
