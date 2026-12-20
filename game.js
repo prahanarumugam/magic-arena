@@ -24,6 +24,7 @@ import {
   MultiplayerClient,
   getDefaultSignalingUrl,
 } from './multiplayer.js';
+import { Arena3DRenderer } from './scene3d.js';
 
 // ============================================================
 // State & Core Instances
@@ -37,6 +38,7 @@ const gestureTriggerP2 = new GestureTrigger();
 
 let gameMode = 'menu'; // 'menu' | 'solo' | 'local_2p' | 'multi_host' | 'multi_guest'
 let selectedDifficulty = 'easy';
+let selectedArena = 'celestial'; // 'celestial' | 'void'
 let pendingStartAction = null; // 'solo' | 'multi_host' | 'multi_guest'
 let localFighterId = 'p1'; // 'p1' in solo & host, 'p2' in guest
 let matchResultRecorded = false;
@@ -45,6 +47,15 @@ let lastSnapshotSentMs = 0;
 let lastGuestShieldSent = false;
 let lastGuestChargeSent = false;
 let lastGuestGestureSent = 'none';
+
+// Combat telemetry & Mana bar state
+const telemetry = {
+  hits: 0,
+  combo: 1,
+  lastHitMs: 0,
+  mana: 100,
+};
+let use3D = false;
 
 // Visual effects pools
 const particles = [];
@@ -71,7 +82,9 @@ const $ = (id) => document.getElementById(id);
 
 const els = {
   bgCanvas: $('bgCanvas'),
+  arena3dCanvas: $('arena3dCanvas'),
   arenaCanvas: $('arenaCanvas'),
+  arenaTransition: $('arenaTransition'),
   loadingScreen: $('loadingScreen'),
   loadingText: $('loadingText'),
   loadingBarFill: $('loadingBarFill'),
@@ -84,6 +97,27 @@ const els = {
   muteIcon: $('muteIcon'),
   hudMuteBtn: $('hudMuteBtn'),
   hudExitBtn: $('hudExitBtn'),
+  hudSettingsBtn: $('hudSettingsBtn'),
+  hudFullscreenBtn: $('hudFullscreenBtn'),
+  hudHitsVal: $('hudHitsVal'),
+  hudDamageVal: $('hudDamageVal'),
+  hudComboVal: $('hudComboVal'),
+  hudManaLabel: $('hudManaLabel'),
+  hudManaPct: $('hudManaPct'),
+  hudManaFill: $('hudManaFill'),
+  hudNormalCdOverlay: $('hudNormalCdOverlay'),
+  hudSpecialCdOverlay: $('hudSpecialCdOverlay'),
+  hudShieldShort: $('hudShieldShort'),
+  hudChargeShort: $('hudChargeShort'),
+  hudCalloutText: $('hudCalloutText'),
+  guideRowPalm: $('guideRowPalm'),
+  guideRowFist: $('guideRowFist'),
+  guideRowPoint: $('guideRowPoint'),
+  guideRowSpecial: $('guideRowSpecial'),
+  slotQ: $('slotQ'),
+  slotW: $('slotW'),
+  slotE: $('slotE'),
+  slotR: $('slotR'),
 
   hudP1Name: $('hudP1Name'),
   hudP1Level: $('hudP1Level'),
@@ -143,6 +177,8 @@ const els = {
 
 const bgCtx = els.bgCanvas.getContext('2d');
 const arenaCtx = els.arenaCanvas.getContext('2d');
+const arena3D = new Arena3DRenderer(els.arena3dCanvas);
+arena3D.setQuality(settings.graphicsQuality);
 
 // ============================================================
 // Hand Tracker Initialization
@@ -437,6 +473,7 @@ function startLocal2PMatch() {
   shockwaves.length = 0;
   lastP1Drain = 100;
   lastP2Drain = 100;
+  resetTelemetry();
 
   engine.startMatch({
     p1Name: `${profile.name} (P1)`,
@@ -462,6 +499,7 @@ function startSoloMatch(difficulty) {
   shockwaves.length = 0;
   lastP1Drain = 100;
   lastP2Drain = 100;
+  resetTelemetry();
 
   const aiNames = {
     easy: 'Novice Construct',
@@ -499,6 +537,7 @@ function startMultiplayerMatch(isHost, peerInfo) {
   shockwaves.length = 0;
   lastP1Drain = 100;
   lastP2Drain = 100;
+  resetTelemetry();
 
   const otherName = peerInfo?.name || 'Rival Mage';
   const otherLevel = peerInfo?.level || 1;
@@ -519,11 +558,41 @@ function startMultiplayerMatch(isHost, peerInfo) {
   sound.playCountdown(false);
 }
 
-function enterArenaScreen() {
+function resetTelemetry() {
+  telemetry.hits = 0;
+  telemetry.combo = 1;
+  telemetry.lastHitMs = 0;
+  telemetry.mana = 100;
+}
+
+async function enterArenaScreen() {
   closeAllModals();
   els.menuScreen.classList.remove('active');
   els.topUtilityBar.classList.add('hidden');
-  els.arenaScreen.classList.add('active');
+  els.arenaScreen.classList.remove('theme-celestial', 'theme-void');
+  els.arenaScreen.classList.add(`theme-${selectedArena}`, 'active');
+
+  // Cinematic flash transition between arenas
+  els.arenaTransition.classList.add('flash');
+  setTimeout(() => els.arenaTransition.classList.remove('flash'), 380);
+
+  // Initialize Three.js 3D renderer (gracefully falls back to 2D Canvas if unavailable)
+  const ok3D = await arena3D.init();
+  use3D = ok3D;
+  if (ok3D) {
+    arena3D.setArena(selectedArena);
+    arena3D.resize(window.innerWidth, window.innerHeight);
+    els.arena3dCanvas.classList.remove('hidden');
+  } else {
+    els.arena3dCanvas.classList.add('hidden');
+  }
+
+  // Update theme text
+  els.hudManaLabel.textContent = selectedArena === 'void' ? 'ENERGY' : 'MANA';
+  els.hudCalloutText.textContent =
+    selectedArena === 'void' ? '👑 Defeat the Boss!' : '👑 Unleash the Magic!';
+
+  sound.startAmbientMusic(selectedArena);
   applyCameraPreviewSetting();
   resizeCanvases();
   updateHudDOM(Date.now());
@@ -533,6 +602,7 @@ function enterArenaScreen() {
 }
 
 function returnToMenu() {
+  sound.stopAmbientMusic();
   if (mp.connected || mp.state !== 'disconnected') {
     mp.disconnect();
   }
@@ -626,8 +696,16 @@ function handleCombatEvent(evt) {
     if (evt.attackType === 'special') {
       sound.playSpecialAttack();
       els.specialWarningBanner.classList.add('hidden');
+      if (evt.playerId === localFighterId) {
+        telemetry.mana = Math.max(0, telemetry.mana - 35);
+      }
     } else {
-      sound.playAttack();
+      if (evt.playerId === localFighterId) {
+        sound.playAttack();
+        telemetry.mana = Math.max(0, telemetry.mana - 12);
+      } else {
+        sound.playBossAttack();
+      }
     }
     const px = evt.playerId === 'p1' ? COMBAT_CONSTANTS.P1_X + 0.06 : COMBAT_CONSTANTS.P2_X - 0.06;
     spawnBurst(px, 0.56, evt.playerId === 'p1' ? '#38bdf8' : '#f43f5e', 10, 1.1);
@@ -636,6 +714,22 @@ function handleCombatEvent(evt) {
     sound.playImpact({ isSpecial, shielded: evt.shielded });
     screenShake = Math.min(18, screenShake + (isSpecial ? 14 : 7) * (evt.shielded ? 0.5 : 1));
 
+    // Update live combat telemetry & combo counter for player hits
+    if (evt.attackerId === localFighterId) {
+      const now = Date.now();
+      telemetry.hits += 1;
+      if (now - telemetry.lastHitMs < 4200) {
+        telemetry.combo = Math.min(9, telemetry.combo + 1);
+      } else {
+        telemetry.combo = 1;
+      }
+      telemetry.lastHitMs = now;
+    }
+
+    if (use3D) {
+      arena3D.spawnExplosion(evt.targetId === localFighterId, isSpecial, evt.shielded);
+    }
+
     const color = evt.shielded
       ? '#2dd4bf'
       : evt.attackerId === 'p1'
@@ -643,10 +737,12 @@ function handleCombatEvent(evt) {
         : (isSpecial ? '#fb923c' : '#f43f5e');
 
     const count = isSpecial ? 34 : 20;
-    spawnBurst(evt.x, evt.y, color, count, isSpecial ? 2.1 : 1.45);
+    const fxX = use3D ? (evt.targetId === localFighterId ? 0.5 : 0.5) : evt.x;
+    const fxY = use3D ? (evt.targetId === localFighterId ? 0.72 : 0.46) : evt.y;
+    spawnBurst(fxX, fxY, color, count, isSpecial ? 2.1 : 1.45);
     shockwaves.push({
-      x: evt.x,
-      y: evt.y,
+      x: fxX,
+      y: fxY,
       radius: 10,
       maxRadius: isSpecial ? 120 : 75,
       color,
@@ -655,13 +751,13 @@ function handleCombatEvent(evt) {
 
     const dmgLabel = evt.shielded ? `-${evt.damage} SHIELD` : `-${evt.damage}`;
     floatingTexts.push({
-      x: evt.x,
-      y: evt.y - 0.08,
+      x: fxX,
+      y: fxY - 0.08,
       text: dmgLabel,
       color: evt.shielded ? '#5eead4' : isSpecial ? '#f5d0fe' : '#fef08a',
-      size: isSpecial ? 32 : 25,
+      size: isSpecial ? 36 : 28,
       age: 0,
-      life: 1.05,
+      life: 1.1,
     });
   } else if (evt.type === 'match_end') {
     els.specialWarningBanner.classList.add('hidden');
@@ -786,6 +882,10 @@ function resizeCanvases() {
   els.arenaCanvas.width = Math.floor(w * dpr);
   els.arenaCanvas.height = Math.floor(h * dpr);
   arenaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  if (arena3D.ready) {
+    arena3D.resize(w, h);
+  }
 }
 
 function drawBackground(dt) {
@@ -1431,9 +1531,38 @@ function updateHudDOM(nowMs) {
   els.hudNormalCdText.textContent = cd.normalReady ? 'READY' : `${(cd.normalLeftMs / 1000).toFixed(1)}s`;
   els.hudSpecialCdText.textContent = cd.specialReady ? 'READY' : `${(cd.specialLeftMs / 1000).toFixed(1)}s`;
 
+  const normalLeftPct = (cd.normalLeftMs / COMBAT_CONSTANTS.NORMAL_COOLDOWN_MS) * 100;
+  const specialLeftPct = (cd.specialLeftMs / COMBAT_CONSTANTS.SPECIAL_COOLDOWN_MS) * 100;
+  els.hudNormalCdOverlay.style.height = `${Math.min(100, Math.max(0, normalLeftPct))}%`;
+  els.hudSpecialCdOverlay.style.height = `${Math.min(100, Math.max(0, specialLeftPct))}%`;
+
   const me = engine.fighters[localFighterId];
-  els.hudShieldReadout.textContent = me.shieldActive ? 'ACTIVE (-50% DMG)' : 'OFF (-50% DMG)';
+  els.hudShieldReadout.textContent = me.shieldActive ? 'SHIELD ACTIVE (-50% DMG)' : 'SHIELD OFF (-50% DMG)';
   els.hudShieldReadout.classList.toggle('active', me.shieldActive);
+  els.hudShieldShort.textContent = me.shieldActive ? 'ON' : 'OFF';
+  els.hudChargeShort.textContent = me.charging ? 'CHARGING' : 'IDLE';
+
+  // Highlight active gesture row & ability slot
+  const g = me.lastGesture || 'none';
+  els.guideRowPalm.classList.toggle('active', g === 'open_palm' || me.shieldActive);
+  els.guideRowFist.classList.toggle('active', g === 'fist' || me.charging);
+  els.guideRowPoint.classList.toggle('active', g === 'index_point');
+  els.guideRowSpecial.classList.toggle('active', g === 'peace_two');
+  els.slotQ.classList.toggle('active', g === 'index_point');
+  els.slotW.classList.toggle('active', g === 'peace_two');
+  els.slotE.classList.toggle('active', me.shieldActive);
+  els.slotR.classList.toggle('active', me.charging);
+
+  // Low HP warning glow
+  els.hudP1HpFill.parentElement.classList.toggle('low-hp', p1.hp > 0 && p1.hp <= 25);
+  els.hudP2HpFill.parentElement.classList.toggle('low-hp', p2.hp > 0 && p2.hp <= 25);
+
+  // Telemetry & Mana meter
+  els.hudHitsVal.textContent = String(telemetry.hits);
+  els.hudDamageVal.textContent = String(me.damageDealt);
+  els.hudComboVal.textContent = `x${telemetry.combo}`;
+  els.hudManaPct.textContent = `${Math.round(telemetry.mana)}%`;
+  els.hudManaFill.style.width = `${Math.min(100, Math.max(0, telemetry.mana))}%`;
 }
 
 // ============================================================
@@ -1464,7 +1593,44 @@ function mainLoop(nowPerf) {
         mp.sendGameMessage({ type: 'snapshot', snapshot: engine.getSnapshot(nowMs) });
       }
     }
-    drawArena(dt);
+    // Steadily regenerate mana bar for visual spellcasting energy feedback
+    if (engine.status === 'active') {
+      const regen = engine.fighters[localFighterId].charging ? 28 : 11;
+      telemetry.mana = Math.min(100, telemetry.mana + regen * dt);
+      if (nowMs - telemetry.lastHitMs > 4200 && telemetry.combo > 1) {
+        telemetry.combo = 1;
+      }
+    }
+
+    if (use3D && arena3D.ready) {
+      arena3D.render(engine, dt);
+      // Clear 2D overlay canvas and draw only crisp floating damage numbers
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      arenaCtx.clearRect(0, 0, w, h);
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.age += dt;
+        if (ft.age >= ft.life) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ft.y -= dt * 0.1;
+        const alpha = 1 - Math.pow(ft.age / ft.life, 1.5);
+        arenaCtx.save();
+        arenaCtx.globalAlpha = Math.max(0, alpha);
+        arenaCtx.font = `900 ${ft.size}px Orbitron, sans-serif`;
+        arenaCtx.textAlign = 'center';
+        arenaCtx.strokeStyle = '#020617';
+        arenaCtx.lineWidth = 6;
+        arenaCtx.strokeText(ft.text, ft.x * w, ft.y * h);
+        arenaCtx.fillStyle = ft.color;
+        arenaCtx.fillText(ft.text, ft.x * w, ft.y * h);
+        arenaCtx.restore();
+      }
+    } else {
+      drawArena(dt);
+    }
     updateHudDOM(nowMs);
   }
 
@@ -1634,6 +1800,68 @@ function bindEvents() {
     });
   });
 
+  // Arena theme selector (Celestial / Void)
+  document.querySelectorAll('.arena-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      sound.playClick();
+      document.querySelectorAll('.arena-card').forEach((c) => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedArena = card.dataset.arena === 'void' ? 'void' : 'celestial';
+      if (arena3D.ready) arena3D.setArena(selectedArena);
+    });
+  });
+
+  // In-arena Settings & Fullscreen utility buttons
+  els.hudSettingsBtn.addEventListener('click', () => {
+    sound.playClick();
+    populateSettingsModal();
+    els.settingsModal.classList.remove('hidden');
+  });
+
+  els.hudFullscreenBtn.addEventListener('click', () => {
+    sound.playClick();
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  // Optional keyboard shortcuts (Q, W, E, R) mirroring the 4 ability slots
+  // Real webcam MediaPipe hand tracking always remains active and primary!
+  window.addEventListener('keydown', (e) => {
+    if (gameMode === 'menu' || engine.status !== 'active' || e.repeat) return;
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    const key = e.key.toLowerCase();
+    const nowMs = Date.now();
+    if (key === 'q') {
+      const evt = engine.tryAttack(localFighterId, 'normal', nowMs);
+      if (evt) {
+        handleCombatEvent(evt);
+        if (gameMode === 'multi_host') mp.sendGameMessage({ type: 'event', event: evt });
+      }
+    } else if (key === 'w') {
+      const evt = engine.tryAttack(localFighterId, 'special', nowMs);
+      if (evt) {
+        handleCombatEvent(evt);
+        if (gameMode === 'multi_host') mp.sendGameMessage({ type: 'event', event: evt });
+      }
+    } else if (key === 'e') {
+      const changed = engine.setShield(localFighterId, true);
+      if (changed) sound.playShield();
+    } else if (key === 'r') {
+      engine.setCharging(localFighterId, true);
+      sound.playChargeTick(0.6);
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (gameMode === 'menu' || engine.status !== 'active') return;
+    const key = e.key.toLowerCase();
+    if (key === 'e') engine.setShield(localFighterId, false);
+    if (key === 'r') engine.setCharging(localFighterId, false);
+  });
+
   // Start Solo -> ask camera permission first
   $('btnStartSoloMatch').addEventListener('click', () => {
     sound.playClick();
@@ -1749,6 +1977,7 @@ function bindEvents() {
     });
     sound.setVolume(settings.volume);
     handTracker.setGraphicsQuality(settings.graphicsQuality);
+    arena3D.setQuality(settings.graphicsQuality);
     applyCameraPreviewSetting();
     resizeCanvases();
     refreshMenuProfile();

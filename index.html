@@ -93,54 +93,123 @@
   </main>
 
   <!-- Active Game Arena Screen -->
-  <section id="arenaScreen" class="screen arena-screen">
-    <canvas id="arenaCanvas" class="arena-canvas"></canvas>
+  <section id="arenaScreen" class="screen arena-screen theme-celestial">
+    <!-- Three.js 3D WebGL Arena Canvas -->
+    <canvas id="arena3dCanvas" class="arena-canvas"></canvas>
+    <!-- 2D FX Overlay (floating damage numbers / fallback) -->
+    <canvas id="arenaCanvas" class="arena-canvas fx-overlay"></canvas>
+    <!-- Cinematic Arena Transition Flash -->
+    <div id="arenaTransition" class="arena-transition"></div>
 
     <!-- HUD Top Row -->
     <header class="hud-top">
-      <!-- Player 1 (Blue) -->
+      <!-- Player 1 (Blue / Violet) -->
       <div class="fighter-hud p1">
-        <div class="fighter-meta">
-          <span class="fighter-name" id="hudP1Name">Player 1</span>
-          <span class="fighter-level" id="hudP1Level">LVL 1</span>
-          <span class="fighter-shield-tag hidden" id="hudP1ShieldTag">🛡 SHIELD</span>
+        <div class="hud-brand">
+          <span class="brand-crown">👑</span>
+          <div>
+            <div class="brand-title">MAGIC ARENA</div>
+            <div class="brand-sub">Gesture • Fight • Win</div>
+          </div>
         </div>
-        <div class="hp-bar-outer">
-          <div class="hp-bar-drain" id="hudP1HpDrain"></div>
-          <div class="hp-bar-fill" id="hudP1HpFill"></div>
-          <span class="hp-text" id="hudP1HpText">100 / 100 HP</span>
+        <div class="fighter-bar-wrap">
+          <div class="avatar-hex p1-avatar">🧙</div>
+          <div class="fighter-bar-col">
+            <div class="fighter-meta">
+              <span class="fighter-name" id="hudP1Name">Player 1</span>
+              <span class="fighter-level" id="hudP1Level">LVL 1</span>
+              <span class="fighter-shield-tag hidden" id="hudP1ShieldTag">🛡 SHIELD</span>
+            </div>
+            <div class="hp-bar-outer">
+              <div class="hp-bar-drain" id="hudP1HpDrain"></div>
+              <div class="hp-bar-fill" id="hudP1HpFill"></div>
+              <span class="hp-text" id="hudP1HpText">100 / 100 HP</span>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Center Timer & Round -->
       <div class="hud-center">
-        <div class="round-status" id="hudRoundStatus">ROUND 1</div>
+        <div class="round-status" id="hudRoundStatus">SOLO • EASY</div>
         <div class="match-timer" id="hudTimer">02:00</div>
         <div class="center-actions">
+          <button id="hudSettingsBtn" class="mini-btn" title="Settings">⚙️</button>
+          <button id="hudFullscreenBtn" class="mini-btn" title="Fullscreen">⛶</button>
           <button id="hudMuteBtn" class="mini-btn" title="Mute / Unmute">🔊</button>
           <button id="hudExitBtn" class="mini-btn danger" title="Leave Match">✕</button>
         </div>
       </div>
 
-      <!-- Player 2 (Red) -->
+      <!-- Boss / Player 2 (Red) -->
       <div class="fighter-hud p2">
-        <div class="fighter-meta">
-          <span class="fighter-shield-tag hidden" id="hudP2ShieldTag">🛡 SHIELD</span>
-          <span class="fighter-level" id="hudP2Level">LVL 1</span>
-          <span class="fighter-name" id="hudP2Name">Opponent</span>
-        </div>
-        <div class="hp-bar-outer">
-          <div class="hp-bar-drain" id="hudP2HpDrain"></div>
-          <div class="hp-bar-fill" id="hudP2HpFill"></div>
-          <span class="hp-text" id="hudP2HpText">100 / 100 HP</span>
+        <div class="fighter-bar-wrap reverse">
+          <div class="avatar-hex p2-avatar">👹</div>
+          <div class="fighter-bar-col">
+            <div class="fighter-meta">
+              <span class="fighter-shield-tag hidden" id="hudP2ShieldTag">🛡 SHIELD</span>
+              <span class="fighter-level" id="hudP2Level">LVL 1</span>
+              <span class="fighter-name" id="hudP2Name">Novice Construct</span>
+            </div>
+            <div class="hp-bar-outer">
+              <div class="hp-bar-drain" id="hudP2HpDrain"></div>
+              <div class="hp-bar-fill" id="hudP2HpFill"></div>
+              <span class="hp-text" id="hudP2HpText">100 / 100 HP</span>
+            </div>
+          </div>
         </div>
       </div>
     </header>
 
+    <!-- Left Side: Gesture Guide Card -->
+    <aside class="hud-side-left">
+      <div class="gesture-guide-hud">
+        <div class="side-card-title">✋ GESTURE GUIDE</div>
+        <div class="guide-row" id="guideRowPalm">
+          <span class="g-ico">🖐️</span>
+          <span class="g-txt">Open Palm <b>→ Shield</b></span>
+        </div>
+        <div class="guide-row" id="guideRowFist">
+          <span class="g-ico">✊</span>
+          <span class="g-txt">Fist <b>→ Charge</b></span>
+        </div>
+        <div class="guide-row" id="guideRowPoint">
+          <span class="g-ico">☝️</span>
+          <span class="g-txt">Point <b>→ Shoot (15 HP)</b></span>
+        </div>
+        <div class="guide-row" id="guideRowSpecial">
+          <span class="g-ico">✌️</span>
+          <span class="g-txt">2 Fingers <b>→ Blast (25 HP)</b></span>
+        </div>
+        <div class="guide-status-pill" id="hudGestureReadout">NO GESTURE</div>
+      </div>
+    </aside>
+
+    <!-- Right Side: Combat Telemetry -->
+    <aside class="hud-side-right">
+      <div class="telemetry-card">
+        <div class="tele-row">
+          <span class="tele-ico">🎯</span>
+          <span class="tele-lbl">HITS</span>
+          <strong class="tele-val" id="hudHitsVal">0</strong>
+        </div>
+        <div class="tele-row">
+          <span class="tele-ico">💥</span>
+          <span class="tele-lbl">DAMAGE</span>
+          <strong class="tele-val" id="hudDamageVal">0</strong>
+        </div>
+        <div class="tele-row">
+          <span class="tele-ico">⚡</span>
+          <span class="tele-lbl">COMBO</span>
+          <strong class="tele-val combo" id="hudComboVal">x1</strong>
+        </div>
+      </div>
+    </aside>
+
     <!-- No-Hand / Camera Warning Banner -->
     <div id="cameraWarningBanner" class="warning-banner hidden">
       <span class="warn-icon">⚠️</span>
-      <span id="cameraWarningText">Hand not detected — show your hand to the camera to cast spells.</span>
+      <span id="cameraWarningText">Hand not detected — show your hand to the camera!</span>
     </div>
 
     <!-- Special Attack Incoming Banner -->
@@ -166,48 +235,99 @@
       </div>
     </div>
 
-    <!-- Bottom Combat HUD -->
+    <!-- Bottom Combat HUD: Mana | Q W E R Abilities | Special Banner -->
     <footer class="hud-bottom">
-      <div class="hud-bottom-panel">
-        <div class="gesture-box">
-          <div class="hud-label">DETECTED GESTURE</div>
-          <div class="gesture-readout" id="hudGestureReadout">NO GESTURE</div>
-        </div>
-
-        <div class="cooldown-group">
-          <div class="cooldown-item">
-            <div class="cooldown-head">
-              <span>☝️ NORMAL (15 HP)</span>
-              <span id="hudNormalCdText">READY</span>
-            </div>
-            <div class="cd-track"><div class="cd-fill blue" id="hudNormalCdFill"></div></div>
+      <!-- Bottom Left: Mana / Energy Meter -->
+      <div class="mana-widget">
+        <div class="mana-orb">💎</div>
+        <div class="mana-bar-wrap">
+          <div class="mana-head">
+            <span id="hudManaLabel">MANA</span>
+            <strong id="hudManaPct">100%</strong>
           </div>
-
-          <div class="cooldown-item">
-            <div class="cooldown-head">
-              <span>✌️ SPECIAL (25 HP)</span>
-              <span id="hudSpecialCdText">READY</span>
-            </div>
-            <div class="cd-track"><div class="cd-fill purple" id="hudSpecialCdFill"></div></div>
+          <div class="mana-track">
+            <div class="mana-fill" id="hudManaFill"></div>
           </div>
         </div>
+      </div>
 
-        <div class="shield-box">
-          <div class="hud-label">SHIELD STATUS</div>
-          <div class="shield-readout" id="hudShieldReadout">OFF (-50% DMG)</div>
+      <!-- Bottom Center: 4 Hexagonal Abilities (Q, W, E, R) -->
+      <div class="ability-bar">
+        <div class="ability-slot" id="slotQ" title="Normal Attack — Point or Q (15 HP)">
+          <div class="ability-hex blue">
+            <span class="ab-icon">🌀</span>
+            <div class="ab-cd-overlay" id="hudNormalCdOverlay"></div>
+          </div>
+          <span class="ab-key">Q</span>
+          <span class="ab-cd-txt" id="hudNormalCdText">READY</span>
+          <div class="cd-track mini"><div class="cd-fill blue" id="hudNormalCdFill"></div></div>
         </div>
+
+        <div class="ability-slot" id="slotW" title="Special Blast — 2 Fingers or W (25 HP)">
+          <div class="ability-hex purple">
+            <span class="ab-icon">✨</span>
+            <div class="ab-cd-overlay" id="hudSpecialCdOverlay"></div>
+          </div>
+          <span class="ab-key">W</span>
+          <span class="ab-cd-txt" id="hudSpecialCdText">READY</span>
+          <div class="cd-track mini"><div class="cd-fill purple" id="hudSpecialCdFill"></div></div>
+        </div>
+
+        <div class="ability-slot" id="slotE" title="Energy Shield — Open Palm or hold E (-50% DMG)">
+          <div class="ability-hex gold">
+            <span class="ab-icon">🛡️</span>
+          </div>
+          <span class="ab-key">E</span>
+          <span class="ab-cd-txt" id="hudShieldShort">OFF</span>
+        </div>
+
+        <div class="ability-slot" id="slotR" title="Arcane Charge — Fist or hold R">
+          <div class="ability-hex cyan">
+            <span class="ab-icon">⚡</span>
+          </div>
+          <span class="ab-key">R</span>
+          <span class="ab-cd-txt" id="hudChargeShort">IDLE</span>
+        </div>
+      </div>
+
+      <!-- Bottom Right: Special / Shield Callout -->
+      <div class="callout-widget">
+        <div class="callout-pill" id="hudCalloutText">👑 Unleash the Magic!</div>
+        <div class="shield-readout" id="hudShieldReadout">SHIELD OFF (-50% DMG)</div>
       </div>
     </footer>
   </section>
 
-  <!-- Solo Difficulty Modal -->
+  <!-- Solo Difficulty & Arena Selection Modal -->
   <div id="soloModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="soloModalTitle">
-    <div class="modal-card">
+    <div class="modal-card wide">
       <div class="modal-header">
-        <h2 id="soloModalTitle">SOLO ARENA</h2>
+        <h2 id="soloModalTitle">SELECT ARENA &amp; DIFFICULTY</h2>
         <button class="modal-close" data-close="soloModal">✕</button>
       </div>
-      <p class="modal-desc">Choose your AI opponent difficulty. Both fighters start at 100 HP.</p>
+      <p class="modal-desc">Choose your 3D battleground and AI difficulty for <strong>Novice Construct</strong>.</p>
+
+      <div class="arena-select-grid">
+        <button class="arena-card celestial selected" data-arena="celestial">
+          <div class="arena-card-preview celestial-prev">
+            <span class="arena-prev-icon">🏰☀️</span>
+          </div>
+          <div class="arena-card-body">
+            <strong>CELESTIAL ARENA</strong>
+            <span>Bright sky, floating castles, golden sunlight, blue crystals &amp; ancient pillars.</span>
+          </div>
+        </button>
+
+        <button class="arena-card void" data-arena="void">
+          <div class="arena-card-preview void-prev">
+            <span class="arena-prev-icon">🌌⚡</span>
+          </div>
+          <div class="arena-card-body">
+            <strong>VOID ARENA</strong>
+            <span>Purple nebula sky, shattered moon, giant portal, floating ruins &amp; lightning.</span>
+          </div>
+        </button>
+      </div>
 
       <div class="difficulty-grid">
         <button class="diff-card selected" data-diff="easy">
@@ -229,7 +349,7 @@
 
       <div class="modal-actions">
         <button id="btnStartSoloMatch" class="neon-btn primary wide">
-          <span class="btn-label">ENTER ARENA</span>
+          <span class="btn-label">ENTER 3D ARENA</span>
         </button>
       </div>
     </div>

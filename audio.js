@@ -183,4 +183,51 @@ export class SoundManager {
       this._playTone({ freqStart: n * 0.5, freqEnd: n * 0.5, duration: 0.3, type: 'triangle', gain: 0.08, delay: i * 0.08 });
     });
   }
+
+  playLightning() {
+    this._playNoiseBurst({ duration: 0.28, gain: 0.16, filterFreq: 3200, filterType: 'highpass' });
+    this._playTone({ freqStart: 1200, freqEnd: 110, duration: 0.24, type: 'sawtooth', gain: 0.09 });
+  }
+
+  playBossAttack() {
+    this._playTone({ freqStart: 140, freqEnd: 62, duration: 0.42, type: 'sawtooth', gain: 0.2 });
+    this._playTone({ freqStart: 280, freqEnd: 98, duration: 0.34, type: 'triangle', gain: 0.14, delay: 0.04 });
+    this._playNoiseBurst({ duration: 0.2, gain: 0.15, filterFreq: 750, filterType: 'lowpass' });
+  }
+
+  startAmbientMusic(theme = 'celestial') {
+    if (this._musicTimer) return;
+    const chords =
+      theme === 'void'
+        ? [
+            [110, 130.81, 164.81],
+            [98, 123.47, 146.83],
+            [87.31, 103.83, 130.81],
+            [98, 116.54, 146.83],
+          ]
+        : [
+            [130.81, 164.81, 196.0],
+            [146.83, 174.61, 220.0],
+            [110.0, 130.81, 164.81],
+            [123.47, 146.83, 196.0],
+          ];
+    let step = 0;
+    const playChord = () => {
+      if (this.muted || this.volume <= 0.01) return;
+      const chord = chords[step % chords.length];
+      step += 1;
+      for (const freq of chord) {
+        this._playTone({ freqStart: freq, freqEnd: freq * 1.004, duration: 2.9, type: 'sine', gain: 0.032 });
+      }
+    };
+    playChord();
+    this._musicTimer = setInterval(playChord, 3000);
+  }
+
+  stopAmbientMusic() {
+    if (this._musicTimer) {
+      clearInterval(this._musicTimer);
+      this._musicTimer = null;
+    }
+  }
 }
