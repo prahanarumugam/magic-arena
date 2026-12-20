@@ -975,6 +975,39 @@ function drawArena(dt) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
+  // Dark rocky cavern pillars framing left & right edges with etched blue runes
+  ctx.save();
+  ctx.fillStyle = '#090d1c';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(w * 0.14, 0);
+  ctx.lineTo(w * 0.09, h * 0.35);
+  ctx.lineTo(w * 0.13, h * 0.68);
+  ctx.lineTo(0, h);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(w, 0);
+  ctx.lineTo(w * 0.86, 0);
+  ctx.lineTo(w * 0.91, h * 0.38);
+  ctx.lineTo(w * 0.87, h * 0.72);
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Etched glowing rune circle on left rock wall
+  ctx.strokeStyle = 'rgba(96, 165, 250, 0.75)';
+  ctx.lineWidth = 2.5;
+  if (glow) {
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 16;
+  }
+  ctx.beginPath();
+  ctx.arc(w * 0.03, h * 0.56, Math.min(w, h) * 0.09, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
   const horizonY = h * 0.64;
 
   // Draw giant glowing arcane runic portal behind the opponent
@@ -1154,8 +1187,26 @@ function drawCenterOpponent(ctx, fighter, cx, cy, glow) {
     ctx.shadowBlur = fighter.hitFlash > 0.2 ? 36 : 22;
   }
 
-  // Stylized floating demon/titan silhouette with glowing red cracks
-  ctx.fillStyle = fighter.hitFlash > 0.35 ? '#ffffff' : '#1f0b16';
+  // Stylized floating demon/titan silhouette with glowing red magma cracks & rising flames
+  // Rising fiery flame plumes above shoulders
+  for (let i = -1; i <= 1; i += 2) {
+    const flameGrad = ctx.createLinearGradient(cx + i * 28, fy - 45, cx + i * 32, fy - 150);
+    flameGrad.addColorStop(0, 'rgba(239, 68, 68, 0.85)');
+    flameGrad.addColorStop(0.5, 'rgba(249, 115, 22, 0.45)');
+    flameGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = flameGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx + i * 16, fy - 45);
+    ctx.quadraticCurveTo(cx + i * 48, fy - 105 + Math.sin(arenaTime * 12 + i) * 10, cx + i * 28, fy - 150);
+    ctx.quadraticCurveTo(cx + i * 10, fy - 95, cx + i * 38, fy - 45);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  const bodyGrad = ctx.createLinearGradient(cx, fy - 70, cx, fy + 80);
+  bodyGrad.addColorStop(0, fighter.hitFlash > 0.35 ? '#ffffff' : '#3b1522');
+  bodyGrad.addColorStop(1, fighter.hitFlash > 0.35 ? '#ffffff' : '#14070e');
+  ctx.fillStyle = bodyGrad;
   ctx.strokeStyle = fighter.hitFlash > 0.2 ? '#ffffff' : '#fb7185';
   ctx.lineWidth = 3;
 
@@ -1168,6 +1219,18 @@ function drawCenterOpponent(ctx, fighter, cx, cy, glow) {
   ctx.lineTo(cx + 48, fy + 26);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
+
+  // Glowing magma cracks across chest & knees
+  ctx.strokeStyle = '#ffedd5';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 24, fy - 18);
+  ctx.lineTo(cx, fy - 4);
+  ctx.lineTo(cx + 24, fy - 18);
+  ctx.moveTo(cx - 18, fy + 38);
+  ctx.lineTo(cx, fy + 48);
+  ctx.lineTo(cx + 18, fy + 38);
   ctx.stroke();
 
   // Raised arms
@@ -1221,17 +1284,15 @@ function drawFirstPersonHands(ctx, fighter, w, h, glow) {
       ctx.shadowBlur = 22;
     }
 
-    // Glowing arcane wrist bracer ring
-    ctx.strokeStyle = '#60a5fa';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.ellipse(hx + side * 26, hy + 42, 46, 18, side * -0.35, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Stylized armored forearm & open casting hand silhouette
-    ctx.fillStyle = '#0f172a';
+    // Metallic leather/steel gauntlet & shaded hand
+    const armGrad = ctx.createLinearGradient(hx, hy - 20, hx + side * 70, h);
+    armGrad.addColorStop(0, '#c28e70');
+    armGrad.addColorStop(0.32, '#8d5b44');
+    armGrad.addColorStop(0.42, '#475569');
+    armGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = armGrad;
     ctx.strokeStyle = '#93c5fd';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(hx - 24, hy + 18);
     ctx.lineTo(hx + 24, hy + 18);
@@ -1241,7 +1302,15 @@ function drawFirstPersonHands(ctx, fighter, w, h, glow) {
     ctx.fill();
     ctx.stroke();
 
+    // Glowing arcane wrist bracer ring
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.ellipse(hx + side * 26, hy + 42, 46, 18, side * -0.35, 0, Math.PI * 2);
+    ctx.stroke();
+
     // Palm & 5 splayed fingers
+    ctx.fillStyle = '#b98367';
     ctx.beginPath();
     ctx.arc(hx, hy - 8, 22, 0, Math.PI * 2);
     ctx.fill();
@@ -1253,18 +1322,40 @@ function drawFirstPersonHands(ctx, fighter, w, h, glow) {
       ctx.beginPath();
       ctx.moveTo(hx + Math.cos(a) * 16, hy - 8 + Math.sin(a) * 16);
       ctx.lineTo(hx + Math.cos(a) * 44, hy - 8 + Math.sin(a) * 44);
-      ctx.lineWidth = 7;
+      ctx.lineWidth = 8;
       ctx.lineCap = 'round';
+      ctx.strokeStyle = '#b98367';
       ctx.stroke();
     }
 
-    // Right-hand casting sigil ring
-    if (isRight && (fighter.castAnim > 0.05 || fighter.charging)) {
-      ctx.strokeStyle = fighter.castType === 'special' ? '#c084fc' : '#7dd3fc';
-      ctx.lineWidth = 3;
+    // Right-hand concentric casting sigil rings & horizontal lens flare
+    if (isRight) {
+      const ringAlpha = fighter.castAnim > 0.05 || fighter.charging ? 0.95 : 0.45;
+      ctx.save();
+      ctx.globalAlpha = ringAlpha;
+      ctx.strokeStyle = fighter.castType === 'special' ? '#c084fc' : '#93c5fd';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(hx - 14, hy - 22, 46 + Math.sin(arenaTime * 20) * 5, 0, Math.PI * 2);
+      ctx.arc(hx - 14, hy - 22, 52 + Math.sin(arenaTime * 16) * 4, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(hx - 14, hy - 22, 36, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Horizontal cyan-white lens flare when casting
+      if (fighter.castAnim > 0.05) {
+        const flare = ctx.createLinearGradient(hx - 240, hy - 22, hx + 120, hy - 22);
+        flare.addColorStop(0, 'transparent');
+        flare.addColorStop(0.5, '#ffffff');
+        flare.addColorStop(1, 'transparent');
+        ctx.strokeStyle = flare;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(hx - 240, hy - 22);
+        ctx.lineTo(hx + 120, hy - 22);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     ctx.restore();
   }
