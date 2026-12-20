@@ -2044,3 +2044,301 @@ html, body {
   letter-spacing: 0.1em;
   filter: drop-shadow(0 6px 26px rgba(56, 189, 248, 0.45));
 }
+
+/* ============================================================
+   PREMIUM LAUNCHER OVERHAUL — GOLD / PURPLE / CYAN / NAVY
+   ============================================================ */
+
+:root {
+  --gold: #ffd700;
+  --yellow: #ffea00;
+  --orange: #ff7a00;
+  --cyan: #00d9ff;
+  --royal-purple: #963cff;
+  --deep-navy: #080b20;
+  --glow-white: #f5f7ff;
+}
+
+#menu3dCanvas {
+  z-index: 0;
+}
+
+#bgCanvas {
+  z-index: 1;
+}
+
+/* Upgraded Top-Right Player Profile Card */
+.premium-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(16, 12, 42, 0.9), rgba(8, 11, 32, 0.88));
+  border: 1.5px solid rgba(255, 215, 0, 0.55);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6), 0 0 22px rgba(255, 215, 0, 0.16);
+}
+
+.pill-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  background: linear-gradient(145deg, rgba(150, 60, 255, 0.55), rgba(255, 215, 0, 0.35));
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.4);
+}
+
+.pill-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 175px;
+}
+
+.pill-top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-rank {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--yellow);
+  background: rgba(255, 215, 0, 0.14);
+  border: 1px solid rgba(255, 215, 0, 0.42);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.pill-level {
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  color: #080b20;
+  font-weight: 900;
+}
+
+.pill-xp-track {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.pill-xp-fill {
+  height: 100%;
+  width: 45%;
+  background: linear-gradient(90deg, var(--royal-purple), var(--gold), var(--yellow));
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+  transition: width 0.35s ease;
+}
+
+.gold-btn {
+  border-color: rgba(255, 215, 0, 0.55);
+  background: rgba(14, 11, 36, 0.88);
+}
+
+.gold-btn:hover {
+  border-color: var(--yellow);
+  box-shadow: 0 0 22px rgba(255, 215, 0, 0.45);
+}
+
+/* Launcher Centerpiece */
+.launcher-layout {
+  max-width: 540px;
+  gap: 24px;
+  padding: 28px 30px;
+  background: radial-gradient(circle at center, rgba(8, 11, 32, 0.62) 0%, rgba(8, 11, 32, 0.18) 68%, transparent 100%);
+}
+
+.title-logo-wrap {
+  margin-bottom: 4px;
+}
+
+.title-logo {
+  width: 68px;
+  height: 68px;
+  filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.7)) drop-shadow(0 0 36px rgba(150, 60, 255, 0.5));
+  animation: floatLogo 3.4s ease-in-out infinite;
+}
+
+@keyframes floatLogo {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.launcher-title {
+  font-size: clamp(2.6rem, 6.2vw, 4.6rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-shadow: none;
+  filter: none;
+}
+
+.word-magic {
+  background: linear-gradient(180deg, #f5f7ff 10%, #ffd700 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 215, 0, 0.55));
+}
+
+.word-arena {
+  background: linear-gradient(120deg, #ffd700 0%, #ff7a00 45%, #963cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 26px rgba(150, 60, 255, 0.65));
+}
+
+.gold-tagline {
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+  margin-top: 6px;
+}
+
+/* Redesigned Launcher Buttons */
+.launcher-buttons {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menu-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.launcher-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 215, 0, 0.5);
+  background: rgba(10, 12, 34, 0.82);
+  color: var(--glow-white);
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 14px 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.launcher-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 234, 0, 0.26) 50%, transparent 75%);
+  transform: translateX(-100%);
+  transition: transform 0.5s ease;
+  pointer-events: none;
+}
+
+.launcher-btn:hover::before {
+  transform: translateX(100%);
+}
+
+.launcher-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+  border-color: var(--yellow);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 26px rgba(255, 215, 0, 0.45);
+}
+
+.launcher-btn.compact-btn {
+  padding: 12px 10px;
+  font-size: 0.72rem;
+  gap: 6px;
+}
+
+.launcher-btn.hero-gold {
+  padding: 17px 26px;
+  font-size: 1.08rem;
+  color: #080b20;
+  background: linear-gradient(120deg, #ffea00 0%, #ffd700 45%, #ff7a00 100%);
+  border: 2px solid #fff7c2;
+  box-shadow: 0 0 34px rgba(255, 215, 0, 0.55), 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.launcher-btn.hero-gold:hover {
+  box-shadow: 0 0 46px rgba(255, 234, 0, 0.85), 0 12px 32px rgba(255, 122, 0, 0.45);
+}
+
+.btn-sub-arrow {
+  margin-left: auto;
+  font-size: 0.9rem;
+}
+
+.launcher-btn.accent-cyan {
+  border-color: rgba(0, 217, 255, 0.68);
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.launcher-btn.accent-purple {
+  border-color: rgba(150, 60, 255, 0.75);
+  box-shadow: 0 0 20px rgba(150, 60, 255, 0.28), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.launcher-btn.accent-orange {
+  border-color: rgba(255, 122, 0, 0.7);
+  box-shadow: 0 0 18px rgba(255, 122, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.launcher-btn.accent-cyan-purple {
+  border-color: rgba(0, 217, 255, 0.55);
+  background: linear-gradient(90deg, rgba(0, 217, 255, 0.12), rgba(150, 60, 255, 0.16));
+}
+
+.status-dot.gold { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.status-dot.cyan { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+.launcher-footer {
+  font-size: 0.85rem;
+  color: #dbeafe;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* Responsive support (1920x1080, 1600x900, 1366x768, smaller) */
+@media (max-width: 1366px) {
+  .launcher-layout {
+    gap: 18px;
+    padding: 18px 22px;
+  }
+  .launcher-title {
+    font-size: clamp(2.3rem, 5.2vw, 3.8rem);
+  }
+  .title-logo {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .menu-btn-row {
+    grid-template-columns: 1fr;
+  }
+  .premium-profile {
+    padding: 6px 10px;
+  }
+  .pill-info {
+    min-width: 120px;
+  }
+}

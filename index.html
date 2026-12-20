@@ -11,7 +11,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Animated Background Particle Canvas (Menu & Overlays) -->
+  <!-- Three.js 3D Cinematic Main Menu Canvas -->
+  <canvas id="menu3dCanvas" class="bg-canvas"></canvas>
+  <!-- Animated Background Particle Canvas (Fallback & Sparkles) -->
   <canvas id="bgCanvas" class="bg-canvas"></canvas>
 
   <!-- Loading Screen -->
@@ -33,61 +35,73 @@
 
   <!-- Top Utility Bar (Menu) -->
   <div id="topUtilityBar" class="top-utility-bar hidden">
-    <div class="profile-pill" id="menuProfilePill">
-      <span class="pill-level" id="menuLevelBadge">LVL 1</span>
-      <span class="pill-name" id="menuPlayerName">Arcane Mage</span>
+    <div class="profile-pill premium-profile" id="menuProfilePill">
+      <div class="pill-avatar">🧙</div>
+      <div class="pill-info">
+        <div class="pill-top-row">
+          <span class="pill-name" id="menuPlayerName">Arcane Mage</span>
+          <span class="pill-rank" id="menuRankBadge">APPRENTICE</span>
+          <span class="pill-level" id="menuLevelBadge">LVL 1</span>
+        </div>
+        <div class="pill-xp-track" title="Match Victory Progress">
+          <div class="pill-xp-fill" id="menuXpFill"></div>
+        </div>
+      </div>
     </div>
-    <button id="globalMuteBtn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+    <button id="globalMuteBtn" class="icon-btn gold-btn" title="Toggle Sound" aria-label="Toggle Sound">
       <span id="muteIcon">🔊</span>
     </button>
   </div>
 
   <!-- Main Menu Screen -->
   <main id="menuScreen" class="screen menu-screen">
-    <div class="menu-container">
+    <div class="menu-container launcher-layout">
       <div class="title-block">
-        <div class="title-eyebrow">REAL-TIME HAND GESTURE BATTLE</div>
-        <h1 class="game-title">MAGIC <span>ARENA</span></h1>
-        <p class="title-tagline">Command arcane energy using live webcam hand tracking</p>
+        <div class="title-logo-wrap">
+          <img src="assets/logo.svg" alt="Magic Arena Logo" class="title-logo" />
+        </div>
+        <h1 class="game-title launcher-title">
+          <span class="word-magic">MAGIC</span> <span class="word-arena">ARENA</span>
+        </h1>
+        <div class="title-eyebrow gold-tagline">REAL-TIME HAND GESTURE BATTLE</div>
       </div>
 
-      <nav class="menu-buttons" aria-label="Main Menu">
-        <button id="btnPlaySolo" class="neon-btn primary">
-          <span class="btn-glow"></span>
+      <nav class="menu-buttons launcher-buttons" aria-label="Main Menu">
+        <button id="btnPlaySolo" class="launcher-btn hero-gold">
           <span class="btn-icon">⚔️</span>
           <span class="btn-label">PLAY SOLO</span>
+          <span class="btn-sub-arrow">▶</span>
         </button>
-        <button id="btnLocal2P" class="neon-btn primary">
-          <span class="btn-glow"></span>
+        <button id="btnLocal2P" class="launcher-btn accent-cyan">
           <span class="btn-icon">👥</span>
           <span class="btn-label">2P SAME CAMERA</span>
         </button>
-        <button id="btnMultiplayer" class="neon-btn purple">
-          <span class="btn-glow"></span>
+        <button id="btnMultiplayer" class="launcher-btn accent-purple">
           <span class="btn-icon">🌐</span>
           <span class="btn-label">MULTIPLAYER</span>
         </button>
-        <button id="btnHowToPlay" class="neon-btn">
-          <span class="btn-glow"></span>
-          <span class="btn-icon">✋</span>
-          <span class="btn-label">HOW TO PLAY</span>
-        </button>
-        <button id="btnProfile" class="neon-btn">
-          <span class="btn-glow"></span>
-          <span class="btn-icon">🏆</span>
-          <span class="btn-label">PLAYER PROFILE</span>
-        </button>
-        <button id="btnSettings" class="neon-btn">
-          <span class="btn-glow"></span>
+        <div class="menu-btn-row">
+          <button id="btnHowToPlay" class="launcher-btn accent-gold compact-btn">
+            <span class="btn-icon">✋</span>
+            <span class="btn-label">HOW TO PLAY</span>
+          </button>
+          <button id="btnProfile" class="launcher-btn accent-orange compact-btn">
+            <span class="btn-icon">🏆</span>
+            <span class="btn-label">PLAYER PROFILE</span>
+          </button>
+        </div>
+        <button id="btnSettings" class="launcher-btn accent-cyan-purple">
           <span class="btn-icon">⚙️</span>
           <span class="btn-label">SETTINGS</span>
         </button>
       </nav>
 
-      <div class="menu-footer">
-        <span class="status-dot blue"></span> MediaPipe 21-Point Hand Tracking
+      <div class="menu-footer launcher-footer">
+        <span class="status-dot gold"></span> MediaPipe 21-Point Hand Tracking
         <span class="sep">•</span>
-        <span class="status-dot purple"></span> WebRTC Peer-to-Peer Arena
+        <span class="status-dot cyan"></span> Three.js 3D Arenas
+        <span class="sep">•</span>
+        <span class="status-dot purple"></span> WebRTC Multiplayer
       </div>
     </div>
   </main>
@@ -537,9 +551,26 @@
         <input id="settingVolume" type="range" min="0" max="100" step="1" />
       </div>
 
+      <div class="form-group">
+        <label for="settingMusicVolume">Music Volume <span id="settingMusicVolumeVal">60%</span></label>
+        <input id="settingMusicVolume" type="range" min="0" max="100" step="1" />
+      </div>
+
+      <div class="form-group">
+        <label for="settingCameraSelect">Camera Selection</label>
+        <select id="settingCameraSelect">
+          <option value="">Default Webcam</option>
+        </select>
+      </div>
+
       <div class="form-group toggle-row">
         <label for="settingShowCamera">Show Camera Preview in Arena</label>
         <input id="settingShowCamera" type="checkbox" checked />
+      </div>
+
+      <div class="form-group toggle-row">
+        <label for="settingPerfMode">Graphics Performance Mode</label>
+        <input id="settingPerfMode" type="checkbox" />
       </div>
 
       <div class="form-group">
@@ -549,6 +580,12 @@
           <option value="medium">Medium (Balanced performance)</option>
           <option value="low">Low (Max FPS)</option>
         </select>
+      </div>
+
+      <div class="form-group">
+        <button id="btnSettingsFullscreen" type="button" class="launcher-btn accent-cyan compact-btn" style="width:100%;">
+          <span>⛶</span><span>TOGGLE FULLSCREEN</span>
+        </button>
       </div>
 
       <div class="danger-zone">

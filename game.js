@@ -25,6 +25,7 @@ import {
   getDefaultSignalingUrl,
 } from './multiplayer.js';
 import { Arena3DRenderer } from './scene3d.js';
+import { Menu3DScene } from './menu3d.js';
 
 // ============================================================
 // State & Core Instances
@@ -81,6 +82,7 @@ const ai = {
 const $ = (id) => document.getElementById(id);
 
 const els = {
+  menu3dCanvas: $('menu3dCanvas'),
   bgCanvas: $('bgCanvas'),
   arena3dCanvas: $('arena3dCanvas'),
   arenaCanvas: $('arenaCanvas'),
@@ -178,6 +180,7 @@ const els = {
 const bgCtx = els.bgCanvas.getContext('2d');
 const arenaCtx = els.arenaCanvas.getContext('2d');
 const arena3D = new Arena3DRenderer(els.arena3dCanvas);
+const menu3D = new Menu3DScene(els.menu3dCanvas);
 arena3D.setQuality(settings.graphicsQuality);
 
 // ============================================================
@@ -567,6 +570,8 @@ function resetTelemetry() {
 
 async function enterArenaScreen() {
   closeAllModals();
+  menu3D.paused = true;
+  els.menu3dCanvas.classList.add('hidden');
   els.menuScreen.classList.remove('active');
   els.topUtilityBar.classList.add('hidden');
   els.arenaScreen.classList.remove('theme-celestial', 'theme-void');
@@ -617,6 +622,8 @@ function returnToMenu() {
   els.countdownOverlay.classList.add('hidden');
   els.menuScreen.classList.add('active');
   els.topUtilityBar.classList.remove('hidden');
+  els.menu3dCanvas.classList.remove('hidden');
+  menu3D.paused = false;
   refreshMenuProfile();
 }
 
@@ -885,6 +892,9 @@ function resizeCanvases() {
 
   if (arena3D.ready) {
     arena3D.resize(w, h);
+  }
+  if (menu3D.ready) {
+    menu3D.resize(w, h);
   }
 }
 
@@ -1575,6 +1585,9 @@ function mainLoop(nowPerf) {
   const nowMs = Date.now();
 
   if (gameMode === 'menu') {
+    if (menu3D.ready) {
+      menu3D.render(dt);
+    }
     drawBackground(dt);
   } else {
     if (gameMode === 'solo' || gameMode === 'local_2p' || gameMode === 'multi_host') {
@@ -1652,10 +1665,27 @@ function showToast(msg) {
   toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 3000);
 }
 
+function getRankFromLevel(level) {
+  if (level >= 20) return 'MYTHIC SOVEREIGN';
+  if (level >= 12) return 'GRANDMASTER';
+  if (level >= 7) return 'ARCHMAGE';
+  if (level >= 4) return 'SPELLWEAVER';
+  if (level >= 2) return 'ADEPT';
+  return 'APPRENTICE';
+}
+
 function refreshMenuProfile() {
   profile = loadProfile();
   els.menuLevelBadge.textContent = `LVL ${profile.level}`;
   els.menuPlayerName.textContent = profile.name;
+  const rankEl = $('menuRankBadge');
+  if (rankEl) rankEl.textContent = getRankFromLevel(profile.level);
+  const xpEl = $('menuXpFill');
+  if (xpEl) {
+    // Visual progress bar toward next tier milestone (e.g. every 5 levels)
+    const pct = Math.min(100, ((profile.level - 1) % 5) * 20 + 20);
+    xpEl.style.width = `${pct}%`;
+  }
 }
 
 function applyMuteUI() {
@@ -1714,12 +1744,38 @@ function populateProfileModal() {
   }
 }
 
+async function populateCameraDropdown() {
+  const sel = $('settingCameraSelect');
+  if (!sel || !navigator.mediaDevices?.enumerateDevices) return;
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cams = devices.filter((d) => d.kind === 'videoinput');
+    sel.innerHTML = '<option value="">Default Webcam</option>';
+    cams.forEach((cam, idx) => {
+      const opt = document.createElement('option');
+      opt.value = cam.deviceId;
+      opt.textContent = cam.label || `Camera ${idx + 1}`;
+      sel.appendChild(opt);
+    });
+  } catch {
+    // Ignore permission-gated enumeration errors
+  }
+}
+
 function populateSettingsModal() {
   $('settingPlayerName').value = profile.name;
   $('settingVolume').value = String(Math.round(settings.volume * 100));
   $('settingVolumeVal').textContent = `${Math.round(settings.volume * 100)}%`;
+  const musicVol = $('settingMusicVolume');
+  if (musicVol) {
+    musicVol.value = String(Math.round((settings.musicVolume ?? 0.6) * 100));
+    $('settingMusicVolumeVal').textContent = `${musicVol.value}%`;
+  }
+  const perf = $('settingPerfMode');
+  if (perf) perf.checked = Boolean(settings.performanceMode);
   $('settingShowCamera').checked = settings.showCameraPreview;
   $('settingGraphics').value = settings.graphicsQuality;
+  populateCameraDropdown();
 }
 
 function bindEvents() {
@@ -1966,18 +2022,69 @@ function bindEvents() {
     $('settingVolumeVal').textContent = `${e.target.value}%`;
   });
 
+  const musicVolEl = $('settingMusicVolume');
+  if (musicVolEl) {
+    musicVolEl.addEventListener('input', (e) => {
+      $('settingMusicVolumeVal').textContent = `${e.target.value}%`;
+    });
+  }
+
+  const fsBtn = $('btnSettingsFullscreen');
+  if (fsBtn) {
+    fsBtn.addEventListener('click', () => {
+      sound.playClick();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+  }
+
+  // Subtle mouse parallax for 3D main menu background
+  window.addEventListener('mousemove', (e) => {
+    if (gameMode !== 'menu' || !menu3D.ready) return;
+    const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    menu3D.setMouseParallax(nx, ny);
+  });
+
+  // Golden hover sparkle burst on launcher buttons
+  document.querySelectorAll('.launcher-btn').forEach((btn) => {
+    btn.addEventListener('mouseenter', () => {
+      for (let i = 0; i < 6; i++) {
+        bgParticles.push({
+          x: Math.random(),
+          y: 0.72 + Math.random() * 0.25,
+          vy: -0.06 - Math.random() * 0.08,
+          vx: (Math.random() - 0.5) * 0.04,
+          r: 1.5 + Math.random() * 2.5,
+          color: i % 2 === 0 ? '#ffd700' : '#ffea00',
+          alpha: 0.85,
+        });
+      }
+      if (bgParticles.length > 96) {
+        bgParticles.splice(0, bgParticles.length - 96);
+      }
+    });
+  });
+
   $('btnSaveSettings').addEventListener('click', () => {
     sound.playClick();
     profile = updatePlayerName($('settingPlayerName').value);
+    const perfEnabled = Boolean($('settingPerfMode')?.checked);
     settings = saveSettings({
       volume: Number($('settingVolume').value) / 100,
       muted: settings.muted,
       showCameraPreview: $('settingShowCamera').checked,
-      graphicsQuality: $('settingGraphics').value,
+      graphicsQuality: perfEnabled ? 'low' : $('settingGraphics').value,
     });
+    settings.musicVolume = Number($('settingMusicVolume')?.value ?? 60) / 100;
+    settings.performanceMode = perfEnabled;
     sound.setVolume(settings.volume);
     handTracker.setGraphicsQuality(settings.graphicsQuality);
     arena3D.setQuality(settings.graphicsQuality);
+    menu3D.setPerformanceMode(perfEnabled || settings.graphicsQuality === 'low');
     applyCameraPreviewSetting();
     resizeCanvases();
     refreshMenuProfile();
@@ -2028,6 +2135,9 @@ function boot() {
     refreshMenuProfile();
     applyMuteUI();
     bindEvents();
+    menu3D.init().then((ok) => {
+      if (ok) menu3D.resize(window.innerWidth, window.innerHeight);
+    });
   } catch (err) {
     console.error('Boot error:', err);
   }
