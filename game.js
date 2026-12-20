@@ -1653,10 +1653,10 @@ function mainLoop(nowPerf) {
   const nowMs = Date.now();
 
   if (gameMode === 'menu') {
-    if (menu3D.ready) {
+    bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    if (menu3D.ready && !menu3D.paused) {
       menu3D.render(dt);
     }
-    drawBackground(dt);
   } else {
     if (gameMode === 'solo' || gameMode === 'local_2p' || gameMode === 'multi_host') {
       if (gameMode === 'solo') {

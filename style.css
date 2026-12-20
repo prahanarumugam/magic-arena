@@ -2700,3 +2700,43 @@ html, body {
   border-radius: 14px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 217, 255, 0.22);
 }
+
+/* ============================================================
+   CLEAN GENSHIN IMPACT / FORTNITE LOBBY BACKGROUND (NO PARTICLE CLUTTER)
+   ============================================================ */
+
+#bgCanvas,
+#menu3dCanvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #080b20;
+}
+
+/* Slow cinematic Ken Burns drift on the crisp fantasy key art */
+.menu-screen::before {
+  content: '';
+  position: fixed;
+  inset: -4%;
+  z-index: 0;
+  background: url('assets/loading-bg.jpg') center / cover no-repeat;
+  animation: lobbyDrift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes lobbyDrift {
+  0% { transform: scale(1.0) translate(0, 0); }
+  100% { transform: scale(1.07) translate(-1.2%, -0.8%); }
+}
+
+.menu-vignette {
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(6, 9, 24, 0.34) 0%, rgba(6, 9, 24, 0.08) 42%, rgba(6, 9, 24, 0.56) 100%),
+    radial-gradient(circle at 50% 42%, transparent 45%, rgba(4, 6, 18, 0.65) 100%);
+}
