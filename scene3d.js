@@ -94,7 +94,9 @@ export class Arena3DRenderer {
         alpha: false,
       });
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.18;
+      this.renderer.toneMappingExposure = 1.24;
+      this.renderer.shadowMap.enabled = this.quality !== 'low';
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       this.setQuality(this.quality);
 
       this.scene = new THREE.Scene();
@@ -103,12 +105,24 @@ export class Arena3DRenderer {
       this.camera.lookAt(0, 2.6, -2);
 
       // Base lights
-      this.hemiLight = new THREE.HemisphereLight(0x88ccff, 0x223355, 1.1);
+      this.hemiLight = new THREE.HemisphereLight(0x88ccff, 0x223355, 1.15);
       this.scene.add(this.hemiLight);
 
-      this.sunLight = new THREE.DirectionalLight(0xfff1d6, 2.0);
+      this.sunLight = new THREE.DirectionalLight(0xfff1d6, 2.2);
       this.sunLight.position.set(14, 24, 10);
+      this.sunLight.castShadow = this.quality !== 'low';
+      this.sunLight.shadow.mapSize.set(1024, 1024);
+      this.sunLight.shadow.camera.near = 2;
+      this.sunLight.shadow.camera.far = 65;
+      const d = 16;
+      this.sunLight.shadow.camera.left = -d;
+      this.sunLight.shadow.camera.right = d;
+      this.sunLight.shadow.camera.top = d;
+      this.sunLight.shadow.camera.bottom = -d;
+      this.sunLight.shadow.bias = -0.0005;
       this.scene.add(this.sunLight);
+
+      this._createProceduralTextures();
 
       this.rimLight = new THREE.DirectionalLight(0x60a5fa, 1.2);
       this.rimLight.position.set(-12, 8, -14);
@@ -165,6 +179,80 @@ export class Arena3DRenderer {
 
   addShake(amount) {
     this.shake = Math.min(0.65, this.shake + amount);
+  }
+
+  _createProceduralTextures() {
+    const THREE = this.THREE;
+    this.textures = {};
+
+    // 1. Soft glowing orb sprite for particles & bloom halos
+    const gCanvas = document.createElement('canvas');
+    gCanvas.width = 64;
+    gCanvas.height = 64;
+    const gctx = gCanvas.getContext('2d');
+    const rg = gctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+    rg.addColorStop(0, 'rgba(255,255,255,1)');
+    rg.addColorStop(0.28, 'rgba(255,255,255,0.75)');
+    rg.addColorStop(0.62, 'rgba(255,255,255,0.18)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    gctx.fillStyle = rg;
+    gctx.fillRect(0, 0, 64, 64);
+    this.textures.glow = new THREE.CanvasTexture(gCanvas);
+
+    // 2. Mossy carved stone / obsidian bump & albedo texture
+    const sCanvas = document.createElement('canvas');
+    sCanvas.width = 512;
+    sCanvas.height = 512;
+    const sctx = sCanvas.getContext('2d');
+    sctx.fillStyle = '#5c6b57';
+    sctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 4200; i++) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      const r = 1 + Math.random() * 6;
+      const v = Math.floor(60 + Math.random() * 85);
+      sctx.fillStyle = `rgba(${v},${v + 12},${v - 4},0.22)`;
+      sctx.beginPath();
+      sctx.arc(x, y, r, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    // Carved stone tile seams
+    sctx.strokeStyle = 'rgba(20,28,20,0.6)';
+    sctx.lineWidth = 4;
+    for (let i = 0; i < 512; i += 64) {
+      sctx.beginPath();
+      sctx.moveTo(i, 0);
+      sctx.lineTo(i, 512);
+      sctx.stroke();
+      sctx.beginPath();
+      sctx.moveTo(0, i);
+      sctx.lineTo(512, i);
+      sctx.stroke();
+    }
+    const stoneTex = new THREE.CanvasTexture(sCanvas);
+    stoneTex.wrapS = THREE.RepeatWrapping;
+    stoneTex.wrapT = THREE.RepeatWrapping;
+    stoneTex.repeat.set(3, 3);
+    this.textures.stone = stoneTex;
+
+    // 3. Tree bark vertical grain texture
+    const bCanvas = document.createElement('canvas');
+    bCanvas.width = 256;
+    bCanvas.height = 256;
+    const bctx = bCanvas.getContext('2d');
+    bctx.fillStyle = '#4a2e19';
+    bctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 900; i++) {
+      const x = Math.random() * 256;
+      const y = Math.random() * 256;
+      const h = 12 + Math.random() * 38;
+      bctx.fillStyle = i % 2 === 0 ? 'rgba(35,20,10,0.4)' : 'rgba(110,72,40,0.28)';
+      bctx.fillRect(x, y, 2 + Math.random() * 3, h);
+    }
+    const barkTex = new THREE.CanvasTexture(bCanvas);
+    barkTex.wrapS = THREE.RepeatWrapping;
+    barkTex.wrapT = THREE.RepeatWrapping;
+    this.textures.bark = barkTex;
   }
 
   _clearGroup(group) {
@@ -256,15 +344,19 @@ export class Arena3DRenderer {
     const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false });
     this.envGroup.add(new THREE.Mesh(skyGeo, skyMat));
 
-    // Glowing circular battle platform (mossy ancient jungle temple stone)
-    const platGeo = new THREE.CylinderGeometry(7.2, 8.2, 1.2, 48);
+    // Glowing circular battle platform (textured carved stone / obsidian with bump relief)
+    const platGeo = new THREE.CylinderGeometry(7.2, 8.2, 1.2, 64);
     const platMat = new THREE.MeshStandardMaterial({
-      color: isVoid ? 0x1a1333 : 0x365314,
-      roughness: isVoid ? 0.55 : 0.78,
-      metalness: isVoid ? 0.45 : 0.12,
+      color: isVoid ? 0x261a45 : 0x4b6442,
+      map: this.textures?.stone || null,
+      bumpMap: this.textures?.stone || null,
+      bumpScale: 0.14,
+      roughness: isVoid ? 0.42 : 0.72,
+      metalness: isVoid ? 0.55 : 0.18,
     });
     const platform = new THREE.Mesh(platGeo, platMat);
     platform.position.set(0, -0.6, -1.2);
+    platform.receiveShadow = true;
     this.envGroup.add(platform);
 
     // Concentric glowing runes on platform floor
@@ -378,8 +470,32 @@ export class Arena3DRenderer {
       jungleFloor.position.y = -1.25;
       this.envGroup.add(jungleFloor);
 
-      // Lush 3D jungle trees encircling the arena
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.92 });
+      // Lush 3D jungle trees encircling the arena (textured bark + layered canopy)
+      const trunkMat = new THREE.MeshStandardMaterial({
+        color: 0x6b4423,
+        map: this.textures?.bark || null,
+        bumpMap: this.textures?.bark || null,
+        bumpScale: 0.18,
+        roughness: 0.9,
+      });
+
+      // Volumetric golden sunbeams / god-rays slanting through canopy
+      for (let r = -1; r <= 1; r++) {
+        const beam = new THREE.Mesh(
+          new THREE.ConeGeometry(4.2, 26, 16, 1, true),
+          new THREE.MeshBasicMaterial({
+            color: 0xfef08a,
+            transparent: true,
+            opacity: 0.065,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          })
+        );
+        beam.position.set(r * 5.2 - 3, 10, -8);
+        beam.rotation.z = -0.36;
+        this.envGroup.add(beam);
+      }
       const leafMats = [
         new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 }),
         new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.72 }),
@@ -492,10 +608,11 @@ export class Arena3DRenderer {
     pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const pMat = new THREE.PointsMaterial({
-      size: 0.22,
+      size: 0.48,
+      map: this.textures?.glow || null,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.92,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
