@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -33,17 +33,25 @@
     </div>
   </div>
 
-  <!-- Top Utility Bar (Menu) -->
-  <div id="topUtilityBar" class="top-utility-bar hidden">
-    <div class="profile-pill premium-profile" id="menuProfilePill">
-      <div class="pill-avatar">🧙</div>
+  <!-- Top Utility Bar (Menu): Gacha Profile Banner Top-Left + Mute Top-Right -->
+  <div id="topUtilityBar" class="top-utility-bar gacha-bar hidden">
+    <div class="profile-pill premium-profile gacha-profile" id="menuProfilePill">
+      <div class="avatar-xp-wrap">
+        <svg class="xp-ring-svg" viewBox="0 0 56 56">
+          <circle class="xp-ring-bg" cx="28" cy="28" r="24" />
+          <circle class="xp-ring-fg" id="menuXpRing" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="105" />
+        </svg>
+        <div class="pill-avatar">🧙</div>
+        <span class="avatar-lvl-pip" id="menuLevelBadge">1</span>
+      </div>
       <div class="pill-info">
         <div class="pill-top-row">
           <span class="pill-name" id="menuPlayerName">Arcane Mage</span>
-          <span class="pill-rank" id="menuRankBadge">APPRENTICE</span>
-          <span class="pill-level" id="menuLevelBadge">LVL 1</span>
         </div>
-        <div class="pill-xp-track" title="Match Victory Progress">
+        <div class="pill-rank-row">
+          <span class="pill-rank" id="menuRankBadge">APPRENTICE</span>
+        </div>
+        <div class="pill-xp-track hidden" title="Match Victory Progress">
           <div class="pill-xp-fill" id="menuXpFill"></div>
         </div>
       </div>
@@ -53,44 +61,45 @@
     </button>
   </div>
 
-  <!-- Main Menu Screen -->
+  <!-- Main Menu Screen (Genshin Impact / Fortnite Lobby) -->
   <main id="menuScreen" class="screen menu-screen">
-    <div class="menu-container launcher-layout">
+    <div class="menu-vignette"></div>
+    <div class="menu-container launcher-layout genshin-lobby">
       <div class="title-block">
         <div class="title-logo-wrap">
           <img src="assets/logo.svg" alt="Magic Arena Logo" class="title-logo" />
         </div>
-        <h1 class="game-title launcher-title">
-          <span class="word-magic">MAGIC</span> <span class="word-arena">ARENA</span>
+        <h1 class="game-title launcher-title cinzel-title">
+          <span class="title-shine-text">MAGIC ARENA</span>
         </h1>
         <div class="title-eyebrow gold-tagline">REAL-TIME HAND GESTURE BATTLE</div>
       </div>
 
-      <nav class="menu-buttons launcher-buttons" aria-label="Main Menu">
-        <button id="btnPlaySolo" class="launcher-btn hero-gold">
+      <nav class="menu-buttons launcher-buttons genshin-buttons" aria-label="Main Menu">
+        <button id="btnPlaySolo" class="launcher-btn hero-gold beveled-btn">
           <span class="btn-icon">⚔️</span>
           <span class="btn-label">PLAY SOLO</span>
           <span class="btn-sub-arrow">▶</span>
         </button>
-        <button id="btnLocal2P" class="launcher-btn accent-cyan">
+        <button id="btnLocal2P" class="launcher-btn accent-cyan beveled-btn">
           <span class="btn-icon">👥</span>
           <span class="btn-label">2P SAME CAMERA</span>
         </button>
-        <button id="btnMultiplayer" class="launcher-btn accent-purple">
+        <button id="btnMultiplayer" class="launcher-btn accent-purple beveled-btn">
           <span class="btn-icon">🌐</span>
           <span class="btn-label">MULTIPLAYER</span>
         </button>
         <div class="menu-btn-row">
-          <button id="btnHowToPlay" class="launcher-btn accent-gold compact-btn">
+          <button id="btnHowToPlay" class="launcher-btn accent-gold compact-btn beveled-btn">
             <span class="btn-icon">✋</span>
             <span class="btn-label">HOW TO PLAY</span>
           </button>
-          <button id="btnProfile" class="launcher-btn accent-orange compact-btn">
+          <button id="btnProfile" class="launcher-btn accent-orange compact-btn beveled-btn">
             <span class="btn-icon">🏆</span>
             <span class="btn-label">PLAYER PROFILE</span>
           </button>
         </div>
-        <button id="btnSettings" class="launcher-btn accent-cyan-purple">
+        <button id="btnSettings" class="launcher-btn accent-cyan-purple beveled-btn">
           <span class="btn-icon">⚙️</span>
           <span class="btn-label">SETTINGS</span>
         </button>
@@ -104,6 +113,7 @@
         <span class="status-dot purple"></span> WebRTC Multiplayer
       </div>
     </div>
+    <div class="version-tag">v1.0</div>
   </main>
 
   <!-- Active Game Arena Screen -->
@@ -114,6 +124,9 @@
     <canvas id="arenaCanvas" class="arena-canvas fx-overlay"></canvas>
     <!-- Cinematic Arena Transition Flash -->
     <div id="arenaTransition" class="arena-transition"></div>
+
+    <!-- Screen Hit Feedback Overlay (Red pulse on damage, Gold flash on hit) -->
+    <div id="screenFeedback" class="screen-feedback"></div>
 
     <!-- HUD Top Row -->
     <header class="hud-top">

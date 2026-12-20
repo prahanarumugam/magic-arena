@@ -2400,3 +2400,303 @@ html, body {
   backdrop-filter: blur(8px);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 42px rgba(255, 215, 0, 0.2);
 }
+
+/* ============================================================
+   TOP-TIER GAME UI DIRECTION (GENSHIN / FORTNITE / LOL / VALORANT)
+   ============================================================ */
+
+/* 1. MAIN MENU: Live 3D Fantasy Lobby */
+.menu-screen {
+  background: transparent; /* Let live Three.js 3D scene shine through! */
+}
+
+.menu-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 42%, rgba(4, 6, 18, 0.72) 100%);
+}
+
+.menu-screen .launcher-layout.genshin-lobby {
+  position: relative;
+  z-index: 2;
+  background: radial-gradient(circle at center, rgba(8, 11, 32, 0.42) 0%, transparent 72%);
+  border: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Cinzel metallic gold title with purple rim & slow shine sweep */
+.cinzel-title {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: clamp(2.8rem, 6.8vw, 4.9rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.12em !important;
+  line-height: 1.05 !important;
+}
+
+.title-shine-text {
+  background: linear-gradient(
+    110deg,
+    #d4a017 0%,
+    #ffd700 28%,
+    #fff8c4 46%,
+    #ffd700 62%,
+    #b8860b 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0 18px rgba(150, 60, 255, 0.72))
+    drop-shadow(0 4px 20px rgba(0, 0, 0, 0.85));
+  animation: goldShineSweep 5.5s linear infinite;
+}
+
+@keyframes goldShineSweep {
+  0% { background-position: 200% center; }
+  100% { background-position: -20% center; }
+}
+
+/* Gacha-style Player Banner Top-Left with Gold Ornament & SVG XP Ring */
+.top-utility-bar.gacha-bar {
+  left: 24px;
+  right: 24px;
+  justify-content: space-between;
+}
+
+.gacha-profile {
+  background: linear-gradient(135deg, rgba(12, 16, 40, 0.9), rgba(8, 11, 28, 0.82));
+  border: 1px solid rgba(255, 215, 0, 0.58);
+  border-radius: 999px;
+  padding: 6px 20px 6px 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(255, 215, 0, 0.12);
+}
+
+.avatar-xp-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.xp-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+}
+
+.xp-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 3.5;
+}
+
+.xp-ring-fg {
+  fill: none;
+  stroke: #ffd700;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px #ffd700);
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gacha-profile .pill-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid #ffd700;
+}
+
+.avatar-lvl-pip {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #ffd700, #ff7a00);
+  color: #080b20;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #080b20;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.65);
+}
+
+.pill-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Beveled Genshin-style Menu Buttons */
+.beveled-btn {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-radius: 2px !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+
+.beveled-btn:hover {
+  transform: scale(1.04) !important;
+}
+
+.version-tag {
+  position: fixed;
+  bottom: 14px;
+  left: 20px;
+  z-index: 6;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: rgba(255, 215, 0, 0.72);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* 2. COMBAT HUD: Valorant / Fortnite / LoL Feel */
+.screen-feedback {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+}
+
+.screen-feedback.damage-pulse {
+  opacity: 1;
+  background: radial-gradient(circle, transparent 48%, rgba(239, 68, 68, 0.58) 100%);
+}
+
+.screen-feedback.hit-flash {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.22) 0%, rgba(255, 215, 0, 0.08) 55%, transparent 100%);
+}
+
+/* Angled Player Health Bar (Gold frame, Yellow -> Orange fill, Red Ghost Trail) */
+.fighter-hud.p1 .hp-bar-outer {
+  transform: skewX(-12deg);
+  border-radius: 4px;
+  border: 1.5px solid #ffd700;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.28), inset 0 0 10px rgba(0, 0, 0, 0.6);
+}
+
+.fighter-hud.p1 .hp-bar-outer .hp-text {
+  transform: skewX(12deg);
+}
+
+.fighter-hud.p1 .hp-bar-drain {
+  background: rgba(239, 68, 68, 0.82); /* Red ghost trail before draining */
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fighter-hud.p1 .hp-bar-fill {
+  background: linear-gradient(90deg, #ff7a00 0%, #ffd700 65%, #ffea00 100%) !important;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.65) !important;
+}
+
+.fighter-hud.p1.shield-on .hp-bar-outer {
+  border-color: #00d9ff;
+  box-shadow: 0 0 24px rgba(0, 217, 255, 0.85), inset 0 0 12px rgba(0, 217, 255, 0.35);
+}
+
+/* LoL-Style Boss Health Bar (Purple -> Cyan gradient + 10% Segmented Ticks) */
+.fighter-hud.p2 .hp-bar-outer {
+  border-radius: 4px;
+  border: 1.5px solid #963cff;
+  box-shadow: 0 0 22px rgba(150, 60, 255, 0.38);
+}
+
+.fighter-hud.p2 .hp-bar-outer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent calc(10% - 1px),
+    rgba(8, 11, 32, 0.65) calc(10% - 1px),
+    rgba(8, 11, 32, 0.65) 10%
+  );
+}
+
+.fighter-hud.p2 .hp-bar-fill {
+  background: linear-gradient(270deg, #963cff 0%, #6366f1 55%, #00d9ff 100%) !important;
+  box-shadow: 0 0 18px rgba(150, 60, 255, 0.7) !important;
+}
+
+.fighter-hud.p2 .fighter-level {
+  transform: rotate(0deg);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  padding: 6px 10px;
+  background: linear-gradient(135deg, #963cff, #3b0764);
+  border: none;
+  color: #fff;
+}
+
+/* Ornate Diamond Match Timer with Glowing Cyan Digits */
+.hud-center {
+  background: linear-gradient(160deg, rgba(10, 16, 40, 0.94), rgba(6, 9, 24, 0.92));
+  border: 1.5px solid #ffd700;
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  border-radius: 0;
+  padding: 10px 26px;
+}
+
+.match-timer {
+  color: #00d9ff;
+  text-shadow: 0 0 16px rgba(0, 217, 255, 0.85);
+}
+
+/* Big Combo Counter Punch */
+.tele-val.combo {
+  display: inline-block;
+  font-size: 1.35rem;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.tele-val.combo.punch {
+  transform: scale(1.48);
+}
+
+.tele-val.combo.tier-5 { color: #ffd700; text-shadow: 0 0 16px #ffd700; }
+.tele-val.combo.tier-10 { color: #ff7a00; text-shadow: 0 0 20px #ff7a00; }
+.tele-val.combo.tier-20 { color: #c084fc; text-shadow: 0 0 24px #c084fc; }
+
+/* Slim Cyan Crystal Mana Bar Tucked Under Player Area */
+.mana-widget {
+  border-color: rgba(0, 217, 255, 0.55);
+  background: rgba(8, 11, 32, 0.82);
+}
+
+/* Diamond Ability Slots with Gold Trim */
+.ability-hex {
+  border: 2px solid #ffd700;
+  clip-path: polygon(50% 0, 100% 18%, 100% 82%, 50% 100%, 0 82%, 0 18%);
+  border-radius: 0;
+}
+
+/* Gesture / Camera Glassmorphism Panel: Bottom-Right with Thin Cyan Border */
+.camera-preview-card {
+  top: auto;
+  left: auto;
+  right: 20px;
+  bottom: 108px;
+  width: 224px;
+  background: rgba(6, 10, 26, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 217, 255, 0.72);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 217, 255, 0.22);
+}

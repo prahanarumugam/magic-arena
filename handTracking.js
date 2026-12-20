@@ -432,18 +432,18 @@ export class HandTracker {
       const { landmarks, gesture } = entry;
       const isP1 = slot === 'p1';
 
-      // Color by player side & detected combat gesture
-      let strokeColor = isP1 ? '#38bdf8' : '#f43f5e';
-      let glowColor = isP1 ? 'rgba(56, 189, 248, 0.85)' : 'rgba(244, 63, 94, 0.85)';
+      // 21 tracked landmark dots drawn in glowing GOLD (P1) / VIOLET (P2)
+      let strokeColor = isP1 ? '#ffd700' : '#c084fc';
+      let glowColor = isP1 ? 'rgba(255, 215, 0, 0.92)' : 'rgba(192, 132, 252, 0.9)';
       if (gesture === 'peace_two') {
-        strokeColor = isP1 ? '#c084fc' : '#fb923c';
-        glowColor = isP1 ? 'rgba(192, 132, 252, 0.9)' : 'rgba(251, 146, 60, 0.9)';
+        strokeColor = isP1 ? '#ffea00' : '#fb923c';
+        glowColor = isP1 ? 'rgba(255, 234, 0, 0.95)' : 'rgba(251, 146, 60, 0.9)';
       } else if (gesture === 'open_palm') {
-        strokeColor = '#2dd4bf';
-        glowColor = 'rgba(45, 212, 191, 0.9)';
+        strokeColor = '#00d9ff';
+        glowColor = 'rgba(0, 217, 255, 0.9)';
       } else if (gesture === 'fist') {
-        strokeColor = '#f59e0b';
-        glowColor = 'rgba(245, 158, 11, 0.9)';
+        strokeColor = '#ff7a00';
+        glowColor = 'rgba(255, 122, 0, 0.9)';
       }
 
       ctx.save();

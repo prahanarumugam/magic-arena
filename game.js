@@ -120,6 +120,7 @@ const els = {
   slotW: $('slotW'),
   slotE: $('slotE'),
   slotR: $('slotR'),
+  screenFeedback: $('screenFeedback'),
 
   hudP1Name: $('hudP1Name'),
   hudP1Level: $('hudP1Level'),
@@ -722,15 +723,30 @@ function handleCombatEvent(evt) {
     screenShake = Math.min(18, screenShake + (isSpecial ? 14 : 7) * (evt.shielded ? 0.5 : 1));
 
     // Update live combat telemetry & combo counter for player hits
+    const isFinisher = evt.targetHp === 0;
     if (evt.attackerId === localFighterId) {
       const now = Date.now();
       telemetry.hits += 1;
       if (now - telemetry.lastHitMs < 4200) {
-        telemetry.combo = Math.min(9, telemetry.combo + 1);
+        telemetry.combo = Math.min(25, telemetry.combo + 1);
       } else {
         telemetry.combo = 1;
       }
       telemetry.lastHitMs = now;
+      // Combo scale-punch animation
+      els.hudComboVal.classList.remove('punch');
+      void els.hudComboVal.offsetWidth;
+      els.hudComboVal.classList.add('punch');
+      setTimeout(() => els.hudComboVal.classList.remove('punch'), 180);
+      // Gold screen flash on landing a hit
+      if (els.screenFeedback) {
+        els.screenFeedback.className = 'screen-feedback hit-flash';
+        setTimeout(() => { els.screenFeedback.className = 'screen-feedback'; }, 200);
+      }
+    } else if (evt.targetId === localFighterId && els.screenFeedback) {
+      // Red vignette pulse on taking damage
+      els.screenFeedback.className = 'screen-feedback damage-pulse';
+      setTimeout(() => { els.screenFeedback.className = 'screen-feedback'; }, 260);
     }
 
     if (use3D) {
@@ -738,10 +754,10 @@ function handleCombatEvent(evt) {
     }
 
     const color = evt.shielded
-      ? '#2dd4bf'
+      ? '#00d9ff'
       : evt.attackerId === 'p1'
-        ? (isSpecial ? '#c084fc' : '#38bdf8')
-        : (isSpecial ? '#fb923c' : '#f43f5e');
+        ? (isFinisher ? '#c084fc' : isSpecial ? '#ffd700' : '#f5f7ff')
+        : (isSpecial ? '#ff7a00' : '#f43f5e');
 
     const count = isSpecial ? 34 : 20;
     const fxX = use3D ? (evt.targetId === localFighterId ? 0.5 : 0.5) : evt.x;
@@ -756,15 +772,21 @@ function handleCombatEvent(evt) {
       alpha: 1,
     });
 
-    const dmgLabel = evt.shielded ? `-${evt.damage} SHIELD` : `-${evt.damage}`;
+    const dmgLabel = evt.shielded
+      ? `-${evt.damage} SHIELD`
+      : isFinisher
+        ? `-${evt.damage} KO!`
+        : isSpecial
+          ? `-${evt.damage} CRIT!`
+          : `-${evt.damage}`;
     floatingTexts.push({
       x: fxX,
       y: fxY - 0.08,
       text: dmgLabel,
-      color: evt.shielded ? '#5eead4' : isSpecial ? '#f5d0fe' : '#fef08a',
-      size: isSpecial ? 36 : 28,
+      color: evt.shielded ? '#5eead4' : isFinisher ? '#c084fc' : isSpecial ? '#ffd700' : '#ffffff',
+      size: isFinisher ? 44 : isSpecial ? 38 : 29,
       age: 0,
-      life: 1.1,
+      life: 1.15,
     });
   } else if (evt.type === 'match_end') {
     els.specialWarningBanner.classList.add('hidden');
@@ -1563,14 +1585,18 @@ function updateHudDOM(nowMs) {
   els.slotE.classList.toggle('active', me.shieldActive);
   els.slotR.classList.toggle('active', me.charging);
 
-  // Low HP warning glow
+  // Low HP warning glow & active shield hexagonal ring highlight
   els.hudP1HpFill.parentElement.classList.toggle('low-hp', p1.hp > 0 && p1.hp <= 25);
   els.hudP2HpFill.parentElement.classList.toggle('low-hp', p2.hp > 0 && p2.hp <= 25);
+  els.hudP1HpFill.closest('.fighter-hud')?.classList.toggle('shield-on', Boolean(p1.shieldActive));
 
-  // Telemetry & Mana meter
+  // Telemetry & Mana meter with combo color tiers (5x / 10x / 20x)
   els.hudHitsVal.textContent = String(telemetry.hits);
   els.hudDamageVal.textContent = String(me.damageDealt);
   els.hudComboVal.textContent = `x${telemetry.combo}`;
+  els.hudComboVal.classList.toggle('tier-5', telemetry.combo >= 5 && telemetry.combo < 10);
+  els.hudComboVal.classList.toggle('tier-10', telemetry.combo >= 10 && telemetry.combo < 20);
+  els.hudComboVal.classList.toggle('tier-20', telemetry.combo >= 20);
   els.hudManaPct.textContent = `${Math.round(telemetry.mana)}%`;
   els.hudManaFill.style.width = `${Math.min(100, Math.max(0, telemetry.mana))}%`;
 }
@@ -1676,15 +1702,17 @@ function getRankFromLevel(level) {
 
 function refreshMenuProfile() {
   profile = loadProfile();
-  els.menuLevelBadge.textContent = `LVL ${profile.level}`;
+  els.menuLevelBadge.textContent = String(profile.level);
   els.menuPlayerName.textContent = profile.name;
   const rankEl = $('menuRankBadge');
   if (rankEl) rankEl.textContent = getRankFromLevel(profile.level);
+  const pct = Math.min(100, ((profile.level - 1) % 5) * 20 + 20);
   const xpEl = $('menuXpFill');
-  if (xpEl) {
-    // Visual progress bar toward next tier milestone (e.g. every 5 levels)
-    const pct = Math.min(100, ((profile.level - 1) % 5) * 20 + 20);
-    xpEl.style.width = `${pct}%`;
+  if (xpEl) xpEl.style.width = `${pct}%`;
+  const ringEl = $('menuXpRing');
+  if (ringEl) {
+    const circumference = 150.8;
+    ringEl.style.strokeDashoffset = String(circumference * (1 - pct / 100));
   }
 }
 
