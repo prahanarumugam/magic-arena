@@ -886,15 +886,19 @@ function spawnBurst(nx, ny, color, count, speedMult = 1) {
 
 function initBgParticles() {
   bgParticles.length = 0;
-  for (let i = 0; i < 64; i++) {
+  const palette = ['#ffd700', '#ffea00', '#ff9d2e', '#f5d0fe', '#c084fc'];
+  for (let i = 0; i < 78; i++) {
+    const kind = i % 9 === 0 ? 'bokeh' : i % 4 === 0 ? 'star' : 'ember';
     bgParticles.push({
       x: Math.random(),
       y: Math.random(),
-      vy: -0.015 - Math.random() * 0.035,
-      vx: (Math.random() - 0.5) * 0.01,
-      r: 1 + Math.random() * 2.5,
-      color: i % 2 === 0 ? '#38bdf8' : '#a855f7',
-      alpha: 0.25 + Math.random() * 0.55,
+      vy: kind === 'bokeh' ? -0.008 - Math.random() * 0.012 : -0.018 - Math.random() * 0.042,
+      vx: (Math.random() - 0.5) * (kind === 'bokeh' ? 0.008 : 0.018),
+      r: kind === 'bokeh' ? 14 + Math.random() * 24 : kind === 'star' ? 2.5 + Math.random() * 3.5 : 1.2 + Math.random() * 2.2,
+      color: palette[i % palette.length],
+      alpha: kind === 'bokeh' ? 0.06 + Math.random() * 0.08 : 0.35 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      kind,
     });
   }
 }
@@ -924,33 +928,71 @@ function drawBackground(dt) {
   const w = window.innerWidth;
   const h = window.innerHeight;
   bgCtx.clearRect(0, 0, w, h);
+  arenaTime += dt;
 
-  // Subtle ambient glow blobs
-  const g1 = bgCtx.createRadialGradient(w * 0.2, h * 0.3, 10, w * 0.2, h * 0.3, w * 0.4);
-  g1.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+  // Warm gold & royal purple atmospheric corner washes
+  const g1 = bgCtx.createRadialGradient(w * 0.18, h * 0.26, 10, w * 0.18, h * 0.26, w * 0.38);
+  g1.addColorStop(0, 'rgba(255, 215, 0, 0.12)');
   g1.addColorStop(1, 'transparent');
   bgCtx.fillStyle = g1;
   bgCtx.fillRect(0, 0, w, h);
 
-  const g2 = bgCtx.createRadialGradient(w * 0.8, h * 0.72, 10, w * 0.8, h * 0.72, w * 0.4);
-  g2.addColorStop(0, 'rgba(168, 85, 247, 0.15)');
+  const g2 = bgCtx.createRadialGradient(w * 0.82, h * 0.72, 10, w * 0.82, h * 0.72, w * 0.4);
+  g2.addColorStop(0, 'rgba(150, 60, 255, 0.14)');
   g2.addColorStop(1, 'transparent');
   bgCtx.fillStyle = g2;
   bgCtx.fillRect(0, 0, w, h);
 
-  // Floating arcane embers
+  // Layered golden bokeh orbs, twinkling 4-point star sparkles & rising embers
   for (const p of bgParticles) {
-    p.x += p.vx * dt;
+    const sway = Math.sin(arenaTime * 1.4 + p.phase) * 0.004;
+    p.x += (p.vx + sway) * dt;
     p.y += p.vy * dt;
-    if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
-    if (p.x < -0.02) p.x = 1.02;
-    if (p.x > 1.02) p.x = -0.02;
+    if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+    if (p.x < -0.05) p.x = 1.05;
+    if (p.x > 1.05) p.x = -0.05;
 
-    bgCtx.globalAlpha = p.alpha;
-    bgCtx.fillStyle = p.color;
-    bgCtx.beginPath();
-    bgCtx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
-    bgCtx.fill();
+    const px = p.x * w;
+    const py = p.y * h;
+    const twinkle = 0.65 + 0.35 * Math.sin(arenaTime * 3.2 + p.phase);
+
+    bgCtx.save();
+    if (p.kind === 'bokeh') {
+      const bg = bgCtx.createRadialGradient(px, py, 0, px, py, p.r);
+      bg.addColorStop(0, p.color);
+      bg.addColorStop(1, 'transparent');
+      bgCtx.globalAlpha = p.alpha * twinkle;
+      bgCtx.fillStyle = bg;
+      bgCtx.beginPath();
+      bgCtx.arc(px, py, p.r, 0, Math.PI * 2);
+      bgCtx.fill();
+    } else if (p.kind === 'star') {
+      bgCtx.globalAlpha = p.alpha * twinkle;
+      bgCtx.fillStyle = p.color;
+      bgCtx.beginPath();
+      const s = p.r * (0.85 + twinkle * 0.35);
+      bgCtx.moveTo(px, py - s * 1.8);
+      bgCtx.lineTo(px + s * 0.35, py - s * 0.35);
+      bgCtx.lineTo(px + s * 1.8, py);
+      bgCtx.lineTo(px + s * 0.35, py + s * 0.35);
+      bgCtx.lineTo(px, py + s * 1.8);
+      bgCtx.lineTo(px - s * 0.35, py + s * 0.35);
+      bgCtx.lineTo(px - s * 1.8, py);
+      bgCtx.lineTo(px - s * 0.35, py - s * 0.35);
+      bgCtx.closePath();
+      bgCtx.fill();
+    } else {
+      // Rising ember streak
+      bgCtx.globalAlpha = p.alpha * twinkle;
+      bgCtx.strokeStyle = p.color;
+      bgCtx.lineWidth = p.r;
+      bgCtx.lineCap = 'round';
+      bgCtx.beginPath();
+      bgCtx.moveTo(px, py);
+      bgCtx.lineTo(px - p.vx * 85, py - p.vy * 140);
+      bgCtx.stroke();
+    }
+    bgCtx.restore();
   }
   bgCtx.globalAlpha = 1;
 }
