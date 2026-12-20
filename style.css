@@ -2740,3 +2740,177 @@ html, body {
     linear-gradient(180deg, rgba(6, 9, 24, 0.34) 0%, rgba(6, 9, 24, 0.08) 42%, rgba(6, 9, 24, 0.56) 100%),
     radial-gradient(circle at 50% 42%, transparent 45%, rgba(4, 6, 18, 0.65) 100%);
 }
+
+/* ============================================================
+   SELECT ARENA & DIFFICULTY MODAL — AAA GAME STYLE
+   ============================================================ */
+
+#soloModal .modal-card {
+  max-width: 780px;
+  padding: 26px 30px;
+  gap: 16px;
+  overflow-y: auto;
+  background: linear-gradient(165deg, rgba(13, 15, 38, 0.94), rgba(7, 9, 24, 0.96));
+  border: 1.5px solid rgba(255, 215, 0, 0.58);
+  border-radius: 16px;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.78),
+    0 0 42px rgba(255, 215, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Custom slim gold scrollbar (replaces default white scrollbar) */
+.modal-card::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-card::-webkit-scrollbar-track {
+  background: rgba(8, 11, 32, 0.5);
+  border-radius: 99px;
+}
+.modal-card::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ffd700, #ff7a00);
+  border-radius: 99px;
+}
+
+#soloModal .modal-header {
+  border-bottom: 1px solid rgba(255, 215, 0, 0.25);
+  padding-bottom: 12px;
+}
+
+#soloModal .modal-header h2 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, #fff7c2, #ffd700, #ff9d2e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.35));
+}
+
+#soloModal .modal-close {
+  border-color: rgba(255, 215, 0, 0.45);
+  color: #ffd700;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+#soloModal .modal-close:hover {
+  transform: scale(1.08);
+  background: rgba(255, 215, 0, 0.16);
+  border-color: #ffea00;
+}
+
+/* Side-by-side beveled arena selection cards */
+#soloModal .arena-select-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+#soloModal .arena-card {
+  position: relative;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 12, 30, 0.9);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#soloModal .arena-card:hover {
+  transform: translateY(-3px) scale(1.015);
+}
+
+#soloModal .arena-card.celestial.selected {
+  border-color: #ffd700;
+  box-shadow: 0 0 28px rgba(255, 215, 0, 0.38), 0 0 18px rgba(52, 211, 153, 0.28);
+}
+
+#soloModal .arena-card.void.selected {
+  border-color: #ffd700;
+  box-shadow: 0 0 28px rgba(255, 215, 0, 0.38), 0 0 22px rgba(150, 60, 255, 0.42);
+}
+
+#soloModal .arena-card.selected::after {
+  content: 'SELECTED';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 3px 9px;
+  border-radius: 4px;
+  color: #080b20;
+  background: linear-gradient(90deg, #ffea00, #ffd700);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.7);
+}
+
+#soloModal .arena-card-preview {
+  height: 112px;
+  position: relative;
+  overflow: hidden;
+}
+
+#soloModal .celestial-prev {
+  background:
+    radial-gradient(circle at 22% 28%, rgba(254, 240, 138, 0.65), transparent 45%),
+    radial-gradient(circle at 78% 72%, rgba(45, 212, 191, 0.5), transparent 50%),
+    linear-gradient(145deg, #064e3b 0%, #15803d 55%, #0f3b2e 100%);
+}
+
+#soloModal .void-prev {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.65), transparent 42%),
+    radial-gradient(circle at 82% 28%, rgba(244, 63, 94, 0.45), transparent 46%),
+    linear-gradient(145deg, #070316 0%, #2e1065 55%, #4c1d95 100%);
+}
+
+#soloModal .arena-card-body strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1rem;
+  color: #fff7d6;
+  letter-spacing: 0.1em;
+}
+
+/* Difficulty cards with gold selection highlight */
+#soloModal .diff-card {
+  background: rgba(14, 18, 42, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 13px 14px;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#soloModal .diff-card:hover {
+  border-color: rgba(255, 215, 0, 0.55);
+}
+
+#soloModal .diff-card.selected {
+  border-color: #ffd700;
+  background: linear-gradient(160deg, rgba(255, 215, 0, 0.14), rgba(14, 18, 42, 0.92));
+  box-shadow: 0 0 22px rgba(255, 215, 0, 0.26);
+}
+
+/* Hero Gold Beveled Enter Arena Button */
+#btnStartSoloMatch {
+  padding: 16px 26px;
+  font-size: 1.05rem;
+  color: #080b20;
+  background: linear-gradient(120deg, #ffea00 0%, #ffd700 45%, #ff7a00 100%);
+  border: 2px solid #fff7c2;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  border-radius: 2px;
+  box-shadow: 0 0 32px rgba(255, 215, 0, 0.5), 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+#btnStartSoloMatch:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 46px rgba(255, 234, 0, 0.8), 0 12px 32px rgba(255, 122, 0, 0.45);
+}
+
+@media (max-width: 720px) {
+  #soloModal .arena-select-grid {
+    grid-template-columns: 1fr;
+  }
+}
