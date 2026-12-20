@@ -2914,3 +2914,153 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   UNIFIED AAA GOLD GAME UI FOR SETTINGS & ALL MODALS
+   ============================================================ */
+
+.modal {
+  background: rgba(4, 6, 18, 0.78);
+  backdrop-filter: blur(10px);
+}
+
+.modal-card {
+  background: linear-gradient(165deg, rgba(14, 17, 42, 0.95), rgba(7, 9, 24, 0.97));
+  border: 1.5px solid rgba(255, 215, 0, 0.52);
+  border-radius: 16px;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.78),
+    0 0 38px rgba(255, 215, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.modal-header {
+  border-bottom: 1px solid rgba(255, 215, 0, 0.24);
+  padding-bottom: 10px;
+}
+
+.modal-header h2 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.42rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, #fff7c2, #ffd700, #ff9d2e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.35));
+}
+
+.modal-close {
+  border-color: rgba(255, 215, 0, 0.45);
+  color: #ffd700;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.modal-close:hover {
+  transform: scale(1.08);
+  background: rgba(255, 215, 0, 0.16);
+  border-color: #ffea00;
+  color: #fff7c2;
+}
+
+/* Settings Controls: Gold Inputs, Gold Sliders, Gold Toggle Switches */
+.form-group label {
+  color: #f8fafc;
+  letter-spacing: 0.12em;
+}
+
+.form-group input[type="text"],
+.form-group select {
+  background: rgba(6, 9, 24, 0.92);
+  border: 1px solid rgba(255, 215, 0, 0.36);
+  border-radius: 10px;
+  color: #f5f7ff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input[type="text"]:focus,
+.form-group select:focus {
+  border-color: #ffd700;
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.3);
+}
+
+.form-group input[type="range"] {
+  accent-color: #ffd700;
+  height: 6px;
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(255, 215, 0, 0.45);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.toggle-row input[type="checkbox"]::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
+}
+
+.toggle-row input[type="checkbox"]:checked {
+  background: linear-gradient(90deg, #ffd700, #ff7a00);
+  border-color: #fff7c2;
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.5);
+}
+
+.toggle-row input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+  background: #080b20;
+}
+
+/* Primary action buttons inside modals (SAVE SETTINGS, ALLOW CAMERA, GOT IT, REMATCH, etc.) */
+.modal-actions .neon-btn.primary {
+  color: #080b20;
+  background: linear-gradient(120deg, #ffea00 0%, #ffd700 45%, #ff7a00 100%);
+  border: 2px solid #fff7c2;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-radius: 2px;
+  box-shadow: 0 0 26px rgba(255, 215, 0, 0.42);
+}
+
+.modal-actions .neon-btn.primary:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 38px rgba(255, 234, 0, 0.72);
+}
+
+.modal-actions .neon-btn:not(.primary):not(.purple) {
+  border-color: rgba(255, 215, 0, 0.38);
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-radius: 2px;
+}
+
+.modal-actions .neon-btn:not(.primary):not(.purple):hover {
+  border-color: #ffd700;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.28);
+}
+
+#btnSettingsFullscreen {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  border-radius: 2px;
+  padding: 12px 16px;
+}
+
+.danger-zone {
+  border-radius: 10px;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.14), rgba(15, 10, 24, 0.75));
+}
