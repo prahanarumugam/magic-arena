@@ -1,0 +1,15 @@
+{
+  "name": "magic-arena",
+  "version": "1.0.0",
+  "description": "Real-time hand gesture battle game powered by MediaPipe Hand Landmarker, Canvas API, WebRTC, and a lightweight Node.js signaling server.",
+  "main": "server/signaling.js",
+  "scripts": {
+    "start": "node server/signaling.js",
+    "dev": "node server/signaling.js",
+    "test": "node --test tests/smoke.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

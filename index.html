@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGIC ARENA — Real-Time Hand Gesture Battle</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Background Particle Canvas (Menu & Overlays) -->
+  <canvas id="bgCanvas" class="bg-canvas"></canvas>
+
+  <!-- Loading Screen -->
+  <div id="loadingScreen" class="screen loading-screen active">
+    <div class="loading-core">
+      <div class="arcane-spinner">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="core-dot"></div>
+      </div>
+      <h1 class="loading-title">MAGIC ARENA</h1>
+      <p id="loadingText" class="loading-subtitle">Initializing Arcane Engine...</p>
+      <div class="loading-bar-track">
+        <div id="loadingBarFill" class="loading-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Utility Bar (Menu) -->
+  <div id="topUtilityBar" class="top-utility-bar hidden">
+    <div class="profile-pill" id="menuProfilePill">
+      <span class="pill-level" id="menuLevelBadge">LVL 1</span>
+      <span class="pill-name" id="menuPlayerName">Arcane Mage</span>
+    </div>
+    <button id="globalMuteBtn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+      <span id="muteIcon">🔊</span>
+    </button>
+  </div>
+
+  <!-- Main Menu Screen -->
+  <main id="menuScreen" class="screen menu-screen">
+    <div class="menu-container">
+      <div class="title-block">
+        <div class="title-eyebrow">REAL-TIME HAND GESTURE BATTLE</div>
+        <h1 class="game-title">MAGIC <span>ARENA</span></h1>
+        <p class="title-tagline">Command arcane energy using live webcam hand tracking</p>
+      </div>
+
+      <nav class="menu-buttons" aria-label="Main Menu">
+        <button id="btnPlaySolo" class="neon-btn primary">
+          <span class="btn-glow"></span>
+          <span class="btn-icon">⚔️</span>
+          <span class="btn-label">PLAY SOLO</span>
+        </button>
+        <button id="btnLocal2P" class="neon-btn primary">
+          <span class="btn-glow"></span>
+          <span class="btn-icon">👥</span>
+          <span class="btn-label">2P SAME CAMERA</span>
+        </button>
+        <button id="btnMultiplayer" class="neon-btn purple">
+          <span class="btn-glow"></span>
+          <span class="btn-icon">🌐</span>
+          <span class="btn-label">MULTIPLAYER</span>
+        </button>
+        <button id="btnHowToPlay" class="neon-btn">
+          <span class="btn-glow"></span>
+          <span class="btn-icon">✋</span>
+          <span class="btn-label">HOW TO PLAY</span>
+        </button>
+        <button id="btnProfile" class="neon-btn">
+          <span class="btn-glow"></span>
+          <span class="btn-icon">🏆</span>
+          <span class="btn-label">PLAYER PROFILE</span>
+        </button>
+        <button id="btnSettings" class="neon-btn">
+          <span class="btn-glow"></span>
+          <span class="btn-icon">⚙️</span>
+          <span class="btn-label">SETTINGS</span>
+        </button>
+      </nav>
+
+      <div class="menu-footer">
+        <span class="status-dot blue"></span> MediaPipe 21-Point Hand Tracking
+        <span class="sep">•</span>
+        <span class="status-dot purple"></span> WebRTC Peer-to-Peer Arena
+      </div>
+    </div>
+  </main>
+
+  <!-- Active Game Arena Screen -->
+  <section id="arenaScreen" class="screen arena-screen">
+    <canvas id="arenaCanvas" class="arena-canvas"></canvas>
+
+    <!-- HUD Top Row -->
+    <header class="hud-top">
+      <!-- Player 1 (Blue) -->
+      <div class="fighter-hud p1">
+        <div class="fighter-meta">
+          <span class="fighter-name" id="hudP1Name">Player 1</span>
+          <span class="fighter-level" id="hudP1Level">LVL 1</span>
+          <span class="fighter-shield-tag hidden" id="hudP1ShieldTag">🛡 SHIELD</span>
+        </div>
+        <div class="hp-bar-outer">
+          <div class="hp-bar-drain" id="hudP1HpDrain"></div>
+          <div class="hp-bar-fill" id="hudP1HpFill"></div>
+          <span class="hp-text" id="hudP1HpText">100 / 100 HP</span>
+        </div>
+      </div>
+
+      <!-- Center Timer & Round -->
+      <div class="hud-center">
+        <div class="round-status" id="hudRoundStatus">ROUND 1</div>
+        <div class="match-timer" id="hudTimer">02:00</div>
+        <div class="center-actions">
+          <button id="hudMuteBtn" class="mini-btn" title="Mute / Unmute">🔊</button>
+          <button id="hudExitBtn" class="mini-btn danger" title="Leave Match">✕</button>
+        </div>
+      </div>
+
+      <!-- Player 2 (Red) -->
+      <div class="fighter-hud p2">
+        <div class="fighter-meta">
+          <span class="fighter-shield-tag hidden" id="hudP2ShieldTag">🛡 SHIELD</span>
+          <span class="fighter-level" id="hudP2Level">LVL 1</span>
+          <span class="fighter-name" id="hudP2Name">Opponent</span>
+        </div>
+        <div class="hp-bar-outer">
+          <div class="hp-bar-drain" id="hudP2HpDrain"></div>
+          <div class="hp-bar-fill" id="hudP2HpFill"></div>
+          <span class="hp-text" id="hudP2HpText">100 / 100 HP</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- No-Hand / Camera Warning Banner -->
+    <div id="cameraWarningBanner" class="warning-banner hidden">
+      <span class="warn-icon">⚠️</span>
+      <span id="cameraWarningText">Hand not detected — show your hand to the camera to cast spells.</span>
+    </div>
+
+    <!-- Special Attack Incoming Banner -->
+    <div id="specialWarningBanner" class="special-banner hidden">
+      <span id="specialBannerText">⚡ SPECIAL ATTACK CHARGING!</span>
+    </div>
+
+    <!-- Center Countdown Overlay -->
+    <div id="countdownOverlay" class="countdown-overlay hidden">
+      <span id="countdownNumber">3</span>
+    </div>
+
+    <!-- Small Live Camera Preview with 21 Landmarks -->
+    <div id="cameraPreviewCard" class="camera-preview-card">
+      <div class="cam-preview-header">
+        <span class="cam-dot" id="camStatusDot"></span>
+        <span id="camStatusLabel">CAMERA OFF</span>
+      </div>
+      <div class="cam-video-wrap">
+        <video id="webcamVideo" playsinline muted autoplay></video>
+        <canvas id="landmarkCanvas"></canvas>
+        <div id="camOverlayHint" class="cam-overlay-hint hidden">Show Hand</div>
+      </div>
+    </div>
+
+    <!-- Bottom Combat HUD -->
+    <footer class="hud-bottom">
+      <div class="hud-bottom-panel">
+        <div class="gesture-box">
+          <div class="hud-label">DETECTED GESTURE</div>
+          <div class="gesture-readout" id="hudGestureReadout">NO GESTURE</div>
+        </div>
+
+        <div class="cooldown-group">
+          <div class="cooldown-item">
+            <div class="cooldown-head">
+              <span>☝️ NORMAL (15 HP)</span>
+              <span id="hudNormalCdText">READY</span>
+            </div>
+            <div class="cd-track"><div class="cd-fill blue" id="hudNormalCdFill"></div></div>
+          </div>
+
+          <div class="cooldown-item">
+            <div class="cooldown-head">
+              <span>✌️ SPECIAL (25 HP)</span>
+              <span id="hudSpecialCdText">READY</span>
+            </div>
+            <div class="cd-track"><div class="cd-fill purple" id="hudSpecialCdFill"></div></div>
+          </div>
+        </div>
+
+        <div class="shield-box">
+          <div class="hud-label">SHIELD STATUS</div>
+          <div class="shield-readout" id="hudShieldReadout">OFF (-50% DMG)</div>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- Solo Difficulty Modal -->
+  <div id="soloModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="soloModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="soloModalTitle">SOLO ARENA</h2>
+        <button class="modal-close" data-close="soloModal">✕</button>
+      </div>
+      <p class="modal-desc">Choose your AI opponent difficulty. Both fighters start at 100 HP.</p>
+
+      <div class="difficulty-grid">
+        <button class="diff-card selected" data-diff="easy">
+          <span class="diff-badge easy">EASY</span>
+          <strong>Novice Construct</strong>
+          <span>Slower attacks, rare shields. Great for warming up gestures.</span>
+        </button>
+        <button class="diff-card" data-diff="medium">
+          <span class="diff-badge medium">MEDIUM</span>
+          <strong>Arcane Sentinel</strong>
+          <span>Balanced casting rhythm and tactical shield blocks.</span>
+        </button>
+        <button class="diff-card" data-diff="hard">
+          <span class="diff-badge hard">HARD</span>
+          <strong>Obsidian Sovereign</strong>
+          <span>Fast combos, frequent specials, and sharp defenses.</span>
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnStartSoloMatch" class="neon-btn primary wide">
+          <span class="btn-label">ENTER ARENA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Permission Modal -->
+  <div id="cameraPermModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="camPermTitle">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <h2 id="camPermTitle">WEBCAM ACCESS REQUIRED</h2>
+        <button class="modal-close" data-close="cameraPermModal">✕</button>
+      </div>
+      <p class="modal-desc">
+        MAGIC ARENA uses your webcam locally with MediaPipe Hand Landmarker to track all 21 hand landmarks in real time.
+        Your video is <strong>never uploaded</strong> or recorded — only processed in your browser.
+      </p>
+      <div id="camPermError" class="inline-error hidden"></div>
+      <div class="modal-actions row">
+        <button class="neon-btn" data-close="cameraPermModal">CANCEL</button>
+        <button id="btnAllowCamera" class="neon-btn primary">ALLOW CAMERA &amp; START</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer Modal -->
+  <div id="multiplayerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="mpModalTitle">MULTIPLAYER ARENA</h2>
+        <button class="modal-close" data-close="multiplayerModal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Battle another player in real time over WebRTC peer-to-peer. The host validates all damage and match results.
+      </p>
+
+      <div class="form-group">
+        <label for="signalUrlInput">Signaling Server URL</label>
+        <input id="signalUrlInput" type="text" placeholder="ws://localhost:8080/ws" />
+      </div>
+
+      <div class="mp-tabs">
+        <button class="mp-tab active" data-mptab="create">CREATE ROOM</button>
+        <button class="mp-tab" data-mptab="join">JOIN ROOM</button>
+      </div>
+
+      <div id="mpCreatePanel" class="mp-panel">
+        <p class="small-note">Create a private room and share the 6-character code with your opponent.</p>
+        <button id="btnCreateRoom" class="neon-btn purple wide">CREATE PRIVATE ROOM</button>
+
+        <div id="mpRoomCodeBox" class="room-code-box hidden">
+          <div class="hud-label">ROOM CODE</div>
+          <div class="room-code-row">
+            <span id="mpRoomCodeDisplay" class="room-code-text">------</span>
+            <button id="btnCopyRoomCode" class="mini-btn" title="Copy room code">📋 COPY</button>
+          </div>
+          <p class="small-note">Waiting for opponent to join...</p>
+        </div>
+      </div>
+
+      <div id="mpJoinPanel" class="mp-panel hidden">
+        <div class="form-group">
+          <label for="joinCodeInput">Enter 6-Character Room Code</label>
+          <input id="joinCodeInput" type="text" maxlength="6" placeholder="e.g. A7K9P2" class="code-input" />
+        </div>
+        <button id="btnJoinRoom" class="neon-btn primary wide">JOIN ROOM</button>
+      </div>
+
+      <div id="mpStatusBox" class="mp-status hidden">
+        <span class="spinner-dot"></span>
+        <span id="mpStatusText">Connecting...</span>
+      </div>
+      <div id="mpErrorBox" class="inline-error hidden"></div>
+
+      <div class="modal-actions row">
+        <button id="btnCancelMp" class="neon-btn">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play Modal -->
+  <div id="howToPlayModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="htpTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 id="htpTitle">HOW TO PLAY</h2>
+        <button class="modal-close" data-close="howToPlayModal">✕</button>
+      </div>
+
+      <div class="gesture-guide-grid">
+        <div class="guide-card blue">
+          <div class="guide-emoji">☝️</div>
+          <h3>NORMAL ATTACK</h3>
+          <p>Point your <strong>index finger</strong> while folding other fingers.</p>
+          <div class="guide-stats">15 HP • 1s Cooldown</div>
+        </div>
+        <div class="guide-card purple">
+          <div class="guide-emoji">✌️</div>
+          <h3>SPECIAL ATTACK</h3>
+          <p>Make a <strong>two-finger</strong> gesture for a high-power arcane blast.</p>
+          <div class="guide-stats">25 HP • 5s Cooldown • Warning</div>
+        </div>
+        <div class="guide-card teal">
+          <div class="guide-emoji">🖐️</div>
+          <h3>ENERGY SHIELD</h3>
+          <p>Hold an <strong>open palm</strong> to activate a temporary energy barrier.</p>
+          <div class="guide-stats">Reduces Damage by 50%</div>
+        </div>
+        <div class="guide-card amber">
+          <div class="guide-emoji">✊</div>
+          <h3>ENERGY CHARGE</h3>
+          <p>Make a <strong>fist</strong> to channel arcane energy and trigger charging VFX.</p>
+          <div class="guide-stats">Visual Charge Aura</div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <h4>COMBAT RULES</h4>
+        <ul>
+          <li>Every fighter starts at <strong>100 HP</strong> and <strong>Level 1</strong>. HP stays strictly between 0 and 100.</li>
+          <li>Release an attack gesture and perform it again to fire another bolt (no accidental auto-repeat).</li>
+          <li>One-hit eliminations are impossible. Only attacks fired with confident hand detection register.</li>
+          <li>Defeating an opponent awards <strong>EXACTLY +1 Level</strong> saved to your browser profile. No XP for hits or losses.</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions">
+        <button class="neon-btn primary" data-close="howToPlayModal">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Profile Modal -->
+  <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 id="profileTitle">PLAYER PROFILE</h2>
+        <button class="modal-close" data-close="profileModal">✕</button>
+      </div>
+
+      <div class="profile-hero">
+        <div class="avatar-ring">
+          <span id="profileLevelBig">1</span>
+          <small>LEVEL</small>
+        </div>
+        <div>
+          <h3 id="profileNameDisplay">Arcane Mage</h3>
+          <p class="small-note">Win completed matches to earn +1 Level each victory.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-tile"><span class="stat-num" id="statWins">0</span><span class="stat-lbl">WINS</span></div>
+        <div class="stat-tile"><span class="stat-num" id="statLosses">0</span><span class="stat-lbl">LOSSES</span></div>
+        <div class="stat-tile"><span class="stat-num" id="statDraws">0</span><span class="stat-lbl">DRAWS</span></div>
+        <div class="stat-tile"><span class="stat-num" id="statMatches">0</span><span class="stat-lbl">MATCHES</span></div>
+        <div class="stat-tile"><span class="stat-num" id="statStreak">0</span><span class="stat-lbl">BEST STREAK</span></div>
+        <div class="stat-tile"><span class="stat-num" id="statDamage">0</span><span class="stat-lbl">DMG DEALT</span></div>
+      </div>
+
+      <div class="history-section">
+        <h4>RECENT MATCHES</h4>
+        <div id="matchHistoryList" class="history-list"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="neon-btn primary" data-close="profileModal">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">SETTINGS</h2>
+        <button class="modal-close" data-close="settingsModal">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="settingPlayerName">Player Name</label>
+        <input id="settingPlayerName" type="text" maxlength="18" placeholder="Arcane Mage" />
+      </div>
+
+      <div class="form-group">
+        <label for="settingVolume">Sound Volume <span id="settingVolumeVal">70%</span></label>
+        <input id="settingVolume" type="range" min="0" max="100" step="1" />
+      </div>
+
+      <div class="form-group toggle-row">
+        <label for="settingShowCamera">Show Camera Preview in Arena</label>
+        <input id="settingShowCamera" type="checkbox" checked />
+      </div>
+
+      <div class="form-group">
+        <label for="settingGraphics">Graphics Quality</label>
+        <select id="settingGraphics">
+          <option value="high">High (Full glow &amp; particles)</option>
+          <option value="medium">Medium (Balanced performance)</option>
+          <option value="low">Low (Max FPS)</option>
+        </select>
+      </div>
+
+      <div class="danger-zone">
+        <span>Reset all local wins, match history, and return to Level 1.</span>
+        <button id="btnResetProgress" class="mini-btn danger">RESET PROGRESSION</button>
+      </div>
+
+      <div class="modal-actions row">
+        <button class="neon-btn" data-close="settingsModal">CANCEL</button>
+        <button id="btnSaveSettings" class="neon-btn primary">SAVE SETTINGS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Result Screen -->
+  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card result-card">
+      <div id="resultBadge" class="result-badge win">VICTORY</div>
+      <h2 id="resultTitle" class="result-title">ARENA CHAMPION</h2>
+      <p id="resultReason" class="modal-desc">Opponent defeated by KO.</p>
+
+      <div id="levelUpBox" class="level-up-box hidden">
+        <div class="lvl-sparkle">✨ LEVEL UP! ✨</div>
+        <div class="lvl-transition">
+          <span id="lvlPrev">LVL 1</span>
+          <span class="lvl-arrow">➔</span>
+          <span id="lvlNext" class="lvl-new">LVL 2</span>
+        </div>
+        <div class="lvl-note">+1 Level saved to your profile</div>
+      </div>
+
+      <div id="noLevelBox" class="no-level-box hidden">
+        +0 Level — Win a completed match to earn a level up.
+      </div>
+
+      <div class="result-stats">
+        <div>
+          <span class="hud-label" id="resP1Label">YOUR HP</span>
+          <strong id="resP1Hp">0 HP</strong>
+        </div>
+        <div>
+          <span class="hud-label" id="resP2Label">OPPONENT HP</span>
+          <strong id="resP2Hp">0 HP</strong>
+        </div>
+        <div>
+          <span class="hud-label">DAMAGE DEALT</span>
+          <strong id="resDmgDealt">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions row">
+        <button id="btnResultMenu" class="neon-btn">MAIN MENU</button>
+        <button id="btnResultRematch" class="neon-btn primary">REMATCH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
