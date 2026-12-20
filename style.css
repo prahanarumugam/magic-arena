@@ -2385,3 +2385,18 @@ html, body {
     radial-gradient(circle at center, rgba(8, 11, 32, 0.35) 0%, rgba(8, 11, 32, 0.78) 100%),
     url('assets/loading-bg.jpg') center / cover no-repeat;
 }
+
+/* Apply the same golden celestial portal backdrop to the Homepage (#menuScreen) */
+.menu-screen {
+  background:
+    radial-gradient(circle at center, rgba(8, 11, 32, 0.22) 0%, rgba(8, 11, 32, 0.68) 100%),
+    url('assets/loading-bg.jpg') center / cover no-repeat;
+}
+
+.menu-screen .launcher-layout {
+  border-radius: 26px;
+  background: rgba(8, 11, 32, 0.44);
+  border: 1.5px solid rgba(255, 215, 0, 0.45);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 42px rgba(255, 215, 0, 0.2);
+}
