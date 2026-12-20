@@ -205,28 +205,29 @@ export class Arena3DRenderer {
       this.portalLight.color.setHex(0xa855f7);
       this.portalLight.intensity = 4.2;
     } else {
-      this.scene.background = new THREE.Color(0x4b8fe8);
-      this.scene.fog = new THREE.FogExp2(0x8ac4ff, 0.014);
-      this.hemiLight.color.setHex(0xe0f2fe);
-      this.hemiLight.groundColor.setHex(0x3b6088);
-      this.hemiLight.intensity = 1.35;
-      this.sunLight.color.setHex(0xfff0c2);
-      this.sunLight.intensity = 2.4;
-      this.rimLight.color.setHex(0x38bdf8);
-      this.rimLight.intensity = 1.25;
-      this.portalLight.color.setHex(0x38bdf8);
-      this.portalLight.intensity = 3.0;
+      // LUSH FANTASY JUNGLE ARENA (Celestial Jungle Temple)
+      this.scene.background = new THREE.Color(0x0f3b2e);
+      this.scene.fog = new THREE.FogExp2(0x164e3d, 0.02);
+      this.hemiLight.color.setHex(0xd9f99d);
+      this.hemiLight.groundColor.setHex(0x14532d);
+      this.hemiLight.intensity = 1.45;
+      this.sunLight.color.setHex(0xfef08a);
+      this.sunLight.intensity = 2.6;
+      this.rimLight.color.setHex(0x34d399);
+      this.rimLight.intensity = 1.4;
+      this.portalLight.color.setHex(0x2dd4bf);
+      this.portalLight.intensity = 3.2;
     }
 
     // Update hand glow colors to match arena
     if (this.handParts.leftBracelet) {
-      const col = isVoid ? 0xa855f7 : 0x38bdf8;
+      const col = isVoid ? 0xa855f7 : 0x2dd4bf;
       this.handParts.leftBracelet.material.color.setHex(col);
       this.handParts.leftBracelet.material.emissive.setHex(col);
       this.handParts.rightBracelet.material.color.setHex(col);
       this.handParts.rightBracelet.material.emissive.setHex(col);
-      this.handParts.leftRing.material.color.setHex(isVoid ? 0xe879f9 : 0x7dd3fc);
-      this.handParts.rightRing.material.color.setHex(isVoid ? 0xe879f9 : 0x7dd3fc);
+      this.handParts.leftRing.material.color.setHex(isVoid ? 0xe879f9 : 0x6ee7b7);
+      this.handParts.rightRing.material.color.setHex(isVoid ? 0xe879f9 : 0x6ee7b7);
       this.handParts.handLight.color.setHex(col);
     }
 
@@ -243,10 +244,11 @@ export class Arena3DRenderer {
       grad.addColorStop(0.75, '#3b105a');
       grad.addColorStop(1, '#0c051a');
     } else {
-      grad.addColorStop(0, '#1d4ed8');
-      grad.addColorStop(0.42, '#60a5fa');
-      grad.addColorStop(0.72, '#bae6fd');
-      grad.addColorStop(1, '#fde68a');
+      grad.addColorStop(0, '#0b3d2e');
+      grad.addColorStop(0.38, '#15803d');
+      grad.addColorStop(0.66, '#34d399');
+      grad.addColorStop(0.88, '#bef264');
+      grad.addColorStop(1, '#064e3b');
     }
     sctx.fillStyle = grad;
     sctx.fillRect(0, 0, 256, 256);
@@ -254,19 +256,19 @@ export class Arena3DRenderer {
     const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false });
     this.envGroup.add(new THREE.Mesh(skyGeo, skyMat));
 
-    // Glowing circular battle platform
+    // Glowing circular battle platform (mossy ancient jungle temple stone)
     const platGeo = new THREE.CylinderGeometry(7.2, 8.2, 1.2, 48);
     const platMat = new THREE.MeshStandardMaterial({
-      color: isVoid ? 0x1a1333 : 0xdbeafe,
-      roughness: isVoid ? 0.55 : 0.35,
-      metalness: isVoid ? 0.45 : 0.2,
+      color: isVoid ? 0x1a1333 : 0x365314,
+      roughness: isVoid ? 0.55 : 0.78,
+      metalness: isVoid ? 0.45 : 0.12,
     });
     const platform = new THREE.Mesh(platGeo, platMat);
     platform.position.set(0, -0.6, -1.2);
     this.envGroup.add(platform);
 
     // Concentric glowing runes on platform floor
-    const ringColors = isVoid ? [0xc084fc, 0xf43f5e, 0x7c3aed] : [0x38bdf8, 0xfbbf24, 0x93c5fd];
+    const ringColors = isVoid ? [0xc084fc, 0xf43f5e, 0x7c3aed] : [0x34d399, 0xfbbf24, 0x2dd4bf];
     [2.6, 4.4, 6.4].forEach((r, idx) => {
       const rGeo = new THREE.RingGeometry(r - 0.12, r + 0.12, 48);
       const rMat = new THREE.MeshBasicMaterial({
@@ -284,13 +286,13 @@ export class Arena3DRenderer {
 
     // Pillars & Crystals around the arena perimeter
     const pillarMat = new THREE.MeshStandardMaterial({
-      color: isVoid ? 0x1f1638 : 0xe2e8f0,
-      roughness: 0.7,
-      metalness: isVoid ? 0.25 : 0.08,
+      color: isVoid ? 0x1f1638 : 0x4d5b44,
+      roughness: 0.75,
+      metalness: isVoid ? 0.25 : 0.06,
     });
     const crystalMat = new THREE.MeshStandardMaterial({
-      color: isVoid ? 0xc084fc : 0x38bdf8,
-      emissive: isVoid ? 0x9333ea : 0x0ea5e9,
+      color: isVoid ? 0xc084fc : 0x2dd4bf,
+      emissive: isVoid ? 0x9333ea : 0x10b981,
       emissiveIntensity: 1.5,
       roughness: 0.15,
       metalness: 0.2,
@@ -359,71 +361,121 @@ export class Arena3DRenderer {
       moon.position.set(16, 17, -36);
       this.envGroup.add(moon);
     } else {
-      // Celestial floating islands + distant ancient castle spires + golden sun disc
+      // LUSH 3D JUNGLE ENVIRONMENT: trees, foliage canopy, ground floor, waterfalls, golden sun & temple arch
       const sunDisc = new THREE.Mesh(
-        new THREE.CircleGeometry(7.5, 32),
+        new THREE.CircleGeometry(6.5, 32),
         new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false })
       );
-      sunDisc.position.set(-18, 20, -48);
+      sunDisc.position.set(-14, 18, -42);
       this.envGroup.add(sunDisc);
 
-      const islandPositions = [
-        [-14, 6.5, -18, 3.4],
-        [15, 7.2, -16, 3.1],
-        [0, 5.5, -28, 6.2],
-        [-22, 11, -30, 3.0],
-        [21, 12, -26, 2.8],
+      // Wide mossy jungle ground surrounding the temple platform
+      const jungleFloor = new THREE.Mesh(
+        new THREE.CircleGeometry(60, 32),
+        new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.95 })
+      );
+      jungleFloor.rotation.x = -Math.PI / 2;
+      jungleFloor.position.y = -1.25;
+      this.envGroup.add(jungleFloor);
+
+      // Lush 3D jungle trees encircling the arena
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.92 });
+      const leafMats = [
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 }),
+        new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.72 }),
+        new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 }),
+        new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.78 }),
       ];
-      islandPositions.forEach(([ix, iy, iz, scale], idx) => {
-        const rock = new THREE.Mesh(
-          new THREE.ConeGeometry(scale, scale * 1.4, 7),
-          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 })
-        );
-        rock.rotation.x = Math.PI;
-        rock.position.set(ix, iy - scale * 0.7, iz);
-        this.envGroup.add(rock);
 
-        const grass = new THREE.Mesh(
-          new THREE.CylinderGeometry(scale * 0.98, scale, 0.5, 7),
-          new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.7 })
-        );
-        grass.position.set(ix, iy, iz);
-        this.envGroup.add(grass);
+      const treeCount = this.quality === 'low' ? 14 : 26;
+      for (let i = 0; i < treeCount; i++) {
+        const ang = (i / treeCount) * Math.PI * 1.45 + Math.PI * 0.78;
+        const dist = 12.5 + (i % 4) * 4.2;
+        const tx = Math.cos(ang) * dist;
+        const tz = Math.sin(ang) * dist - 4.0;
+        const h = 6.5 + (i % 5) * 1.8;
 
-        // Distant floating castle spires on center island
-        if (idx === 2) {
-          const castleMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 });
-          [-2.2, 0, 2.2].forEach((tx, tIdx) => {
-            const h = tIdx === 1 ? 8.5 : 5.5;
-            const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.15, h, 8), castleMat);
-            tower.position.set(ix + tx, iy + h / 2, iz);
-            this.envGroup.add(tower);
-            const roof = new THREE.Mesh(
-              new THREE.ConeGeometry(1.3, 2.6, 8),
-              new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 })
-            );
-            roof.position.set(ix + tx, iy + h + 1.2, iz);
-            this.envGroup.add(roof);
-          });
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.62, h, 7), trunkMat);
+        trunk.position.set(tx, h / 2 - 1.2, tz);
+        trunk.rotation.z = Math.sin(i * 1.7) * 0.08;
+        this.envGroup.add(trunk);
+
+        // Layered tropical canopy domes
+        for (let c = 0; c < 3; c++) {
+          const rad = (2.6 - c * 0.45) + (i % 2) * 0.45;
+          const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), leafMats[(i + c) % leafMats.length]);
+          crown.position.set(
+            tx + (c - 1) * 0.7,
+            h - 0.6 + c * 1.15,
+            tz + (c === 1 ? -0.4 : 0.3)
+          );
+          crown.scale.set(1.25, 0.68, 1.25);
+          this.envGroup.add(crown);
         }
+      }
+
+      // Giant mossy bushes framing the foreground edges
+      const bushPositions = [
+        [-7.8, -0.4, 2.2, 2.0],
+        [7.8, -0.4, 2.2, 2.0],
+        [-10.2, 0.2, -3.5, 2.8],
+        [10.2, 0.2, -3.5, 2.8],
+        [-5.5, -0.6, -9.5, 2.5],
+        [5.5, -0.6, -9.5, 2.5],
+      ];
+      bushPositions.forEach(([bx, by, bz, br], idx) => {
+        const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(br, 1), leafMats[idx % leafMats.length]);
+        bush.position.set(bx, by, bz);
+        bush.scale.set(1.4, 0.85, 1.1);
+        this.envGroup.add(bush);
       });
 
-      // Subtle glowing halo ring behind boss in Celestial Arena
+      // Distant aqua waterfall light-sheets cascading between jungle cliffs
+      [-11, 11].forEach((wx) => {
+        const cliff = new THREE.Mesh(
+          new THREE.BoxGeometry(5.5, 15, 4.5),
+          new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
+        );
+        cliff.position.set(wx * 1.35, 5.5, -24);
+        this.envGroup.add(cliff);
+
+        const fall = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.1, 14),
+          new THREE.MeshBasicMaterial({
+            color: 0x67e8f9,
+            transparent: true,
+            opacity: 0.48,
+            side: THREE.DoubleSide,
+          })
+        );
+        fall.position.set(wx, 5.5, -21);
+        this.envGroup.add(fall);
+      });
+
+      // Ancient glowing golden-emerald jungle portal ring behind the boss
       const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(4.6, 0.14, 12, 64),
-        new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.7 })
+        new THREE.TorusGeometry(4.7, 0.18, 12, 64),
+        new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85 })
       );
       halo.position.set(0, 3.6, -5.5);
       this.envGroup.add(halo);
       this.portalRings.push({ mesh: halo, speed: 0.25, axis: 'z' });
+
+      const innerHalo = new THREE.Mesh(
+        new THREE.TorusGeometry(4.1, 0.08, 10, 48),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.78 })
+      );
+      innerHalo.position.set(0, 3.6, -5.5);
+      this.envGroup.add(innerHalo);
+      this.portalRings.push({ mesh: innerHalo, speed: -0.4, axis: 'z' });
     }
 
-    // Floating magical dust / ember particles
+    // Floating magical fireflies / void embers
     const count = this.quality === 'low' ? 90 : this.quality === 'medium' ? 180 : 300;
     const pos = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
-    const c1 = new THREE.Color(isVoid ? 0xc084fc : 0x38bdf8);
-    const c2 = new THREE.Color(isVoid ? 0xf43f5e : 0xfbbf24);
+    const c1 = new THREE.Color(isVoid ? 0xc084fc : 0xa3e635);
+    const c2 = new THREE.Color(isVoid ? 0xf43f5e : 0xfef08a);
 
     for (let i = 0; i < count; i++) {
       pos[i * 3] = (Math.random() - 0.5) * 32;
